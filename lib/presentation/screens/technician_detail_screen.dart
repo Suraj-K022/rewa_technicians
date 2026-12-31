@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/rewa_data.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/app_toast.dart';
 import '../../core/utils/launch_helper.dart';
 import '../../data/models/technician.dart';
@@ -107,22 +108,30 @@ class TechnicianDetailScreen extends StatelessWidget {
               Expanded(
                 child: ListView(
                   children: [
-                    Card(
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).cardTheme.color,
+                        borderRadius: BorderRadius.circular(16.r),
+                        boxShadow: AppTheme.cardShadow(context),
+                      ),
                       child: Padding(
                         padding: EdgeInsets.all(16.w),
                         child: Row(
                           children: [
-                            Container(
-                              width: 56.w,
-                              height: 56.w,
-                              decoration: BoxDecoration(
-                                color: style.color.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(14.r),
-                              ),
-                              child: Icon(
-                                style.icon,
-                                color: style.color,
-                                size: 28.sp,
+                            Hero(
+                              tag: 'tech-avatar-${technician.id}',
+                              child: Container(
+                                width: 56.w,
+                                height: 56.w,
+                                decoration: BoxDecoration(
+                                  color: style.color.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(14.r),
+                                ),
+                                child: Icon(
+                                  style.icon,
+                                  color: style.color,
+                                  size: 28.sp,
+                                ),
                               ),
                             ),
                             SizedBox(width: 14.w),
@@ -168,7 +177,12 @@ class TechnicianDetailScreen extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 12.h),
-                    Card(
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).cardTheme.color,
+                        borderRadius: BorderRadius.circular(16.r),
+                        boxShadow: AppTheme.cardShadow(context),
+                      ),
                       child: Padding(
                         padding: EdgeInsets.all(16.w),
                         child: Column(

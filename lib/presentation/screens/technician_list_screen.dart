@@ -125,7 +125,7 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
           SizedBox(height: 8.h),
           Expanded(
             child: provider.isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const TechnicianSkeletonList()
                 : provider.errorMessage != null && items.isEmpty
                     ? EmptyStateView(
                         icon: Icons.wifi_off_rounded,

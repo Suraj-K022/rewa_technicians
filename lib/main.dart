@@ -98,6 +98,8 @@ class _RewaDirectoryAppState extends State<RewaDirectoryApp> {
           title: 'Rewa Technicians',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: ThemeMode.system,
           routerConfig: _appRouter.config(),
         ),
       ),
