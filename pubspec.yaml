@@ -35,6 +35,7 @@ dev_dependencies:
   freezed: ^2.5.7
   json_serializable: ^6.8.0
   flutter_launcher_icons: ^0.14.2
+  flutter_native_splash: ^2.4.8
 
 flutter_launcher_icons:
   android: true
@@ -42,6 +43,14 @@ flutter_launcher_icons:
   image_path: "assets/icon/app_icon.png"
   adaptive_icon_background: "#1E1B4B"
   adaptive_icon_foreground: "assets/icon/app_icon.png"
+
+flutter_native_splash:
+  color: "#1E1B4B"
+  image: "assets/icon/app_icon.png"
+  android_12:
+    color: "#1E1B4B"
+    image: "assets/icon/app_icon.png"
+  ios: false
 
 flutter:
   uses-material-design: true
