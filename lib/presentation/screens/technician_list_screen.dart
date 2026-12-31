@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/rewa_data.dart';
 import '../../core/router/app_router.dart';
@@ -9,8 +10,29 @@ import '../widgets/empty_state_view.dart';
 import '../widgets/technician_card.dart';
 
 @RoutePage()
-class TechnicianListScreen extends StatelessWidget {
+class TechnicianListScreen extends StatefulWidget {
   const TechnicianListScreen({super.key});
+
+  @override
+  State<TechnicianListScreen> createState() => _TechnicianListScreenState();
+}
+
+class _TechnicianListScreenState extends State<TechnicianListScreen> {
+  late final TextEditingController _searchCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchCtrl = TextEditingController(
+      text: context.read<DirectoryProvider>().searchQuery,
+    );
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,24 +51,50 @@ class TechnicianListScreen extends StatelessWidget {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: isHindi
-                    ? 'नाम या एरिया खोजें...'
-                    : 'Filter by name or area...',
-                prefixIcon: const Icon(Icons.search),
-                isDense: true,
+            padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 8.h),
+            child: ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _searchCtrl,
+              builder: (_, value, __) => TextField(
+                controller: _searchCtrl,
+                decoration: InputDecoration(
+                  hintText: isHindi
+                      ? 'नाम या एरिया खोजें...'
+                      : 'Filter by name or area...',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: value.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () {
+                            _searchCtrl.clear();
+                            provider.setSearchQuery('');
+                          },
+                        )
+                      : null,
+                  isDense: true,
+                ),
+                onChanged: provider.setSearchQuery,
               ),
-              onChanged: provider.setSearchQuery,
             ),
           ),
           SizedBox(
-            height: 44,
+            height: 44.h,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: EdgeInsets.symmetric(horizontal: 12.w),
               children: [
+                if (provider.selectedCategoryId.isNotEmpty) ...[
+                  InputChip(
+                    label: Text(
+                      RewaData.categoryLabel(
+                        provider.selectedCategoryId,
+                        isHindi,
+                      ),
+                    ),
+                    selected: true,
+                    onDeleted: () => provider.setCategory(''),
+                  ),
+                  SizedBox(width: 8.w),
+                ],
                 FilterChip(
                   label: Text(
                     isHindi ? 'सत्यापित (Verified)' : 'Verified Only',
@@ -54,16 +102,16 @@ class TechnicianListScreen extends StatelessWidget {
                   selected: provider.verifiedOnly,
                   onSelected: (_) => provider.toggleVerifiedOnly(),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8.w),
                 FilterChip(
                   label: Text(isHindi ? 'पसंदीदा (Saved)' : 'Saved'),
                   selected: provider.favoritesOnly,
                   onSelected: provider.setFavoritesOnly,
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8.w),
                 ...RewaData.localities.map((area) {
                   return Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: EdgeInsets.only(right: 8.w),
                     child: ChoiceChip(
                       label: Text(area),
                       selected: provider.selectedLocality == area,
@@ -74,7 +122,7 @@ class TechnicianListScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           Expanded(
             child: provider.isLoading
                 ? const Center(child: CircularProgressIndicator())
@@ -94,10 +142,13 @@ class TechnicianListScreen extends StatelessWidget {
                                 : 'No technicians found for this filter.',
                             actionLabel:
                                 isHindi ? 'फ़िल्टर हटाएं' : 'Reset Filters',
-                            onAction: () => provider.resetFilters(),
+                            onAction: () {
+                              _searchCtrl.clear();
+                              provider.resetFilters();
+                            },
                           )
                         : ListView.builder(
-                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                            padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 16.h),
                             itemCount: items.length,
                             itemBuilder: (context, index) {
                               final tech = items[index];

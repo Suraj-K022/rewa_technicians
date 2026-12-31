@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ServiceCategoryStyle {
   final IconData icon;
@@ -68,25 +69,26 @@ class ServiceCategoryCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
           child: Row(
             children: [
               Container(
-                width: 38,
-                height: 38,
+                width: 38.w,
+                height: 38.w,
                 decoration: BoxDecoration(
                   color: style.color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(10.r),
                 ),
-                child: Icon(style.icon, color: style.color, size: 20),
+                child: Icon(style.icon, color: style.color, size: 20.sp),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: 10.w),
               Expanded(
                 child: Text(
                   label,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 13.sp,
                         fontWeight: FontWeight.w600,
                       ),
                 ),

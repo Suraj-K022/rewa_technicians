@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/rewa_data.dart';
 import '../../core/utils/app_toast.dart';
@@ -98,136 +99,143 @@ class TechnicianDetailScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                children: [
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 56,
-                            height: 56,
-                            decoration: BoxDecoration(
-                              color: style.color.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Icon(
-                              style.icon,
-                              color: style.color,
-                              size: 28,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  technician.name,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleLarge
-                                      ?.copyWith(fontWeight: FontWeight.bold),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  technician.phone,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium
-                                      ?.copyWith(
-                                        color: Colors.grey.shade700,
-                                      ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (technician.isVerified)
-                            const Chip(
-                              avatar: Icon(
-                                Icons.verified,
-                                size: 16,
-                                color: Colors.blue,
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(16.w),
+          child: Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  children: [
+                    Card(
+                      child: Padding(
+                        padding: EdgeInsets.all(16.w),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 56.w,
+                              height: 56.w,
+                              decoration: BoxDecoration(
+                                color: style.color.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(14.r),
                               ),
-                              label: Text('Verified'),
+                              child: Icon(
+                                style.icon,
+                                color: style.color,
+                                size: 28.sp,
+                              ),
                             ),
-                        ],
+                            SizedBox(width: 14.w),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    technician.name,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(
+                                          fontSize: 20.sp,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                  ),
+                                  SizedBox(height: 4.h),
+                                  Text(
+                                    technician.phone,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          fontSize: 14.sp,
+                                          color: Colors.grey.shade700,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (technician.isVerified)
+                              Chip(
+                                avatar: Icon(
+                                  Icons.verified,
+                                  size: 16.sp,
+                                  color: Colors.blue,
+                                ),
+                                label: const Text('Verified'),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        children: [
-                          InfoRowTile(
-                            icon: style.icon,
-                            label: isHindi ? 'सेवा' : 'Service',
-                            value: RewaData.categoryLabel(
-                              technician.categoryId,
-                              isHindi,
-                            ),
-                          ),
-                          const Divider(height: 8),
-                          InfoRowTile(
-                            icon: Icons.location_on_outlined,
-                            label: isHindi ? 'क्षेत्र' : 'Area',
-                            value: technician.area,
-                          ),
-                          const Divider(height: 8),
-                          InfoRowTile(
-                            icon: Icons.work_history_outlined,
-                            label: isHindi ? 'अनुभव' : 'Experience',
-                            value:
-                                '${technician.experienceYears} ${isHindi ? "वर्ष" : "years"}',
-                          ),
-                          if (technician.note.isNotEmpty) ...[
-                            const Divider(height: 8),
+                    SizedBox(height: 12.h),
+                    Card(
+                      child: Padding(
+                        padding: EdgeInsets.all(16.w),
+                        child: Column(
+                          children: [
                             InfoRowTile(
-                              icon: Icons.notes_rounded,
-                              label: isHindi ? 'विवरण' : 'Details',
-                              value: technician.note,
+                              icon: style.icon,
+                              label: isHindi ? 'सेवा' : 'Service',
+                              value: RewaData.categoryLabel(
+                                technician.categoryId,
+                                isHindi,
+                              ),
                             ),
+                            Divider(height: 8.h),
+                            InfoRowTile(
+                              icon: Icons.location_on_outlined,
+                              label: isHindi ? 'क्षेत्र' : 'Area',
+                              value: technician.area,
+                            ),
+                            Divider(height: 8.h),
+                            InfoRowTile(
+                              icon: Icons.work_history_outlined,
+                              label: isHindi ? 'अनुभव' : 'Experience',
+                              value:
+                                  '${technician.experienceYears} ${isHindi ? "वर्ष" : "years"}',
+                            ),
+                            if (technician.note.isNotEmpty) ...[
+                              Divider(height: 8.h),
+                              InfoRowTile(
+                                icon: Icons.notes_rounded,
+                                label: isHindi ? 'विवरण' : 'Details',
+                                value: technician.note,
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 12.h),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () =>
+                          LaunchHelper.callNumber(technician.phone),
+                      icon: const Icon(Icons.call),
+                      label: Text(isHindi ? 'कॉल करें' : 'Call Now'),
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => LaunchHelper.openWhatsApp(
+                        technician.phone,
+                        message:
+                            'Namaste ${technician.name}, Rewa Technician App se aapka number mila hai.',
+                      ),
+                      icon: const Icon(Icons.chat),
+                      label: const Text('WhatsApp'),
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () => LaunchHelper.callNumber(technician.phone),
-                    icon: const Icon(Icons.call),
-                    label: Text(isHindi ? 'कॉल करें' : 'Call Now'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => LaunchHelper.openWhatsApp(
-                      technician.phone,
-                      message:
-                          'Namaste ${technician.name}, Rewa Technician App se aapka number mila hai.',
-                    ),
-                    icon: const Icon(Icons.chat),
-                    label: const Text('WhatsApp'),
-                  ),
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

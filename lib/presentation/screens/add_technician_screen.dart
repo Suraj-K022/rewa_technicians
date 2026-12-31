@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 import '../../core/constants/rewa_data.dart';
@@ -123,11 +124,11 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
       body: ReactiveForm(
         formGroup: _form,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(16.w),
           children: [
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: EdgeInsets.all(14.w),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -136,10 +137,11 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
                           ? 'त्वरित पंजीकरण'
                           : 'Fast Registration via WhatsApp',
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontSize: 14.sp,
                             fontWeight: FontWeight.bold,
                           ),
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10.h),
                     OutlinedButton.icon(
                       onPressed: LaunchHelper.registerViaWhatsApp,
                       icon: const Icon(Icons.chat, color: Colors.green),
@@ -153,10 +155,10 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(16.w),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

@@ -36,6 +36,7 @@ class DirectoryProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   String get selectedLocality => _selectedLocality;
   String get selectedCategoryId => _selectedCategoryId;
+  String get searchQuery => _searchQuery;
   bool get verifiedOnly => _verifiedOnly;
   bool get favoritesOnly => _favoritesOnly;
   int get favoriteCount => _favoriteIds.length;

@@ -24,6 +24,7 @@ dependencies:
   reactive_forms: 17.0.1
   logger: ^2.8.0
   fluttertoast: ^10.0.3
+  flutter_screenutil: ^5.9.3
 
 dev_dependencies:
   flutter_test:

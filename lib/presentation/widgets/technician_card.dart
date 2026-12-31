@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../core/constants/rewa_data.dart';
 import '../../data/models/technician.dart';
 import 'service_category_card.dart';
@@ -32,24 +33,24 @@ class TechnicianCard extends StatelessWidget {
         : '${technician.experienceYears} yrs exp';
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: EdgeInsets.only(bottom: 10.h),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(12.w),
           child: Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 44.w,
+                height: 44.w,
                 decoration: BoxDecoration(
                   color: style.color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
-                child: Icon(style.icon, color: style.color, size: 22),
+                child: Icon(style.icon, color: style.color, size: 22.sp),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,32 +65,37 @@ class TechnicianCard extends StatelessWidget {
                             style: Theme.of(context)
                                 .textTheme
                                 .titleSmall
-                                ?.copyWith(fontWeight: FontWeight.bold),
+                                ?.copyWith(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.bold,
+                                ),
                           ),
                         ),
                         if (technician.isVerified) ...[
-                          const SizedBox(width: 4),
-                          const Icon(
+                          SizedBox(width: 4.w),
+                          Icon(
                             Icons.verified,
                             color: Colors.blue,
-                            size: 16,
+                            size: 16.sp,
                           ),
                         ],
                       ],
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2.h),
                     Text(
                       '$skillLabel • ${technician.area}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontSize: 12.sp,
                             color: Colors.grey.shade700,
                           ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2.h),
                     Text(
                       expLabel,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            fontSize: 11.sp,
                             color: Colors.indigo.shade600,
                             fontWeight: FontWeight.w500,
                           ),
