@@ -25,6 +25,9 @@ dependencies:
   logger: ^2.8.0
   fluttertoast: ^10.0.3
   flutter_screenutil: ^5.9.3
+  firebase_analytics: ^11.6.0
+  firebase_messaging: ^15.2.10
+  app_links: ^7.2.2
 
 dev_dependencies:
   flutter_test:

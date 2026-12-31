@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/utils/app_analytics.dart';
 import '../../core/utils/app_logger.dart';
 import '../../data/models/technician.dart';
 import '../../data/repositories/technician_repo.dart';
@@ -163,6 +164,7 @@ class DirectoryProvider extends ChangeNotifier {
     _isHindi = !_isHindi;
     await _prefs.setBool('is_hindi_ui', _isHindi);
     AppLogger.d('Switched language to ${_isHindi ? "Hindi" : "English"}');
+    AppAnalytics.logLanguageToggle(_isHindi);
     notifyListeners();
   }
 

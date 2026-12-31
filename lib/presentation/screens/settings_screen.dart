@@ -121,6 +121,18 @@ class SettingsScreen extends StatelessWidget {
                     mode: LaunchMode.externalApplication,
                   ),
                 ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.description_outlined),
+                  title: Text(
+                    isHindi ? 'नियम एवं शर्तें' : 'Terms & Conditions',
+                  ),
+                  trailing: const Icon(Icons.open_in_new, size: 18),
+                  onTap: () => launchUrl(
+                    Uri.parse(RewaData.termsUrl),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
               ],
             ),
           ),

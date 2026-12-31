@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/rewa_data.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/app_analytics.dart';
 import '../../data/models/technician.dart';
 import '../providers/directory_provider.dart';
 import '../widgets/service_category_card.dart';
@@ -272,6 +273,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             final provider = context.read<DirectoryProvider>();
                             provider.resetFilters();
                             provider.setSearchQuery(query);
+                            AppAnalytics.logSearch(query);
                             context.router.push(const TechnicianListRoute());
                           },
                         ),
@@ -334,6 +336,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   itemContext.read<DirectoryProvider>();
                               provider.resetFilters();
                               provider.setCategory(cat['id']!);
+                              AppAnalytics.logCategorySelect(cat['id']!);
                               itemContext.router
                                   .push(const TechnicianListRoute());
                             },

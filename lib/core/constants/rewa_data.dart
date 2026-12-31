@@ -3,6 +3,8 @@ class RewaData {
   static const String adminWhatsApp = '919109895293';
   static const String privacyPolicyUrl =
       'https://suraj-k022.github.io/rewa_technicians/privacy_policy.html';
+  static const String termsUrl =
+      'https://suraj-k022.github.io/rewa_technicians/terms_and_conditions.html';
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.rewa.technicians';
 

@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewa_technicians/core/constants/rewa_data.dart';
+import 'package:rewa_technicians/core/utils/deep_link_handler.dart';
+import 'package:rewa_technicians/core/utils/notification_service.dart';
 import 'package:rewa_technicians/data/models/submission.dart';
 import 'package:rewa_technicians/data/models/technician.dart';
 import 'package:rewa_technicians/data/repositories/technician_repo.dart';
@@ -106,5 +108,50 @@ void main() {
     await provider.markViewed('2');
     await provider.markViewed('1');
     expect(provider.recentTechnicians.map((e) => e.id), ['1', '2']);
+  });
+
+  test('DeepLinkHandler parses custom scheme and HTTPS app links', () {
+    final customList = DeepLinkHandler.parseUri(
+      Uri.parse('rewatech://technicians?category=electrician&area=Civil%20Lines'),
+    );
+    expect(customList.target, DeepLinkTarget.technicians);
+    expect(customList.categoryId, 'electrician');
+    expect(customList.locality, 'Civil Lines');
+
+    final httpsList = DeepLinkHandler.parseUri(
+      Uri.parse('https://suraj-k022.github.io/rewa_technicians/technicians?q=ramesh'),
+    );
+    expect(httpsList.target, DeepLinkTarget.technicians);
+    expect(httpsList.query, 'ramesh');
+
+    expect(
+      DeepLinkHandler.parseUri(Uri.parse('rewatech://add')).target,
+      DeepLinkTarget.add,
+    );
+    expect(
+      DeepLinkHandler.parseUri(Uri.parse('rewatech://settings')).target,
+      DeepLinkTarget.settings,
+    );
+    expect(
+      DeepLinkHandler.parseUri(Uri.parse('rewatech://unknown')).target,
+      DeepLinkTarget.home,
+    );
+  });
+
+  test('NotificationService extracts route URIs from push payloads', () {
+    final direct = NotificationService.extractRouteUri({
+      'route': 'rewatech://add',
+    });
+    expect(direct.toString(), 'rewatech://add');
+
+    final filtered = NotificationService.extractRouteUri({
+      'category': 'plumber',
+      'area': 'Sirmaur Chauraha',
+    });
+    expect(filtered?.host, 'technicians');
+    expect(filtered?.queryParameters['category'], 'plumber');
+    expect(filtered?.queryParameters['area'], 'Sirmaur Chauraha');
+
+    expect(NotificationService.extractRouteUri({}), isNull);
   });
 }

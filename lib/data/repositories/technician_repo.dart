@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/utils/app_logger.dart';
@@ -89,6 +90,15 @@ class TechnicianRepository {
 
     final payload = submission.toJson()
       ..['submittedAt'] = FieldValue.serverTimestamp();
+
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token != null && token.isNotEmpty) {
+        payload['fcmToken'] = token;
+      }
+    } catch (_) {
+      // Optional token for approval notification; never block submission
+    }
 
     await _firestore
         .collection('submissions')

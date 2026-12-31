@@ -20,6 +20,16 @@ admin.initializeApp({
 });
 
 const db = admin.firestore();
+const messaging = admin.messaging();
+
+const CATEGORY_LABELS = {
+  electrician: 'Electricians',
+  plumber: 'Plumbers',
+  ac_cooler: 'AC & Cooler Technicians',
+  carpenter: 'Carpenters',
+  mechanic: 'Mechanics',
+  water_tanker: 'Water Tanker Services',
+};
 
 async function syncApprovedSubmissions() {
   const snapshot = await db
@@ -33,11 +43,14 @@ async function syncApprovedSubmissions() {
   }
 
   let count = 0;
+  const publishedCategories = new Set();
+
   for (const doc of snapshot.docs) {
     const data = doc.data();
     const name = String(data.name || '').trim();
     const area = String(data.area || '').trim();
     const categoryId = String(data.categoryId || '').trim();
+    const fcmToken = String(data.fcmToken || '').trim();
 
     const keywords = Array.from(
       new Set(
@@ -69,8 +82,51 @@ async function syncApprovedSubmissions() {
       publishedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
+    if (fcmToken) {
+      const skillLabel = CATEGORY_LABELS[categoryId] || 'Service Provider';
+      try {
+        await messaging.send({
+          token: fcmToken,
+          notification: {
+            title: 'Profile Approved! 🎉',
+            body: `Hi ${name}, your ${skillLabel} listing in ${area} is now live on Rewa Technicians!`,
+          },
+          data: {
+            category: categoryId,
+            area,
+          },
+        });
+        console.log(`Sent approval notification to ${name}`);
+      } catch (err) {
+        console.warn(`Could not notify ${name} (token expired/invalid): ${err.message}`);
+      }
+    }
+
+    if (categoryId) publishedCategories.add(categoryId);
     count++;
     console.log(`Published: ${name} (${categoryId} - ${area}) -> technicians/${doc.id}`);
+  }
+
+  if (count > 0) {
+    const labels = Array.from(publishedCategories)
+      .map((id) => CATEGORY_LABELS[id] || id)
+      .slice(0, 2);
+    const categorySummary = labels.length > 0 ? labels.join(' & ') : 'Technicians';
+    const firstCategory = Array.from(publishedCategories)[0] || '';
+
+    try {
+      await messaging.send({
+        topic: 'rewa_updates',
+        notification: {
+          title: 'New Verified Technicians in Rewa ⚡',
+          body: `New verified ${categorySummary} added in Rewa. Tap to view & call directly!`,
+        },
+        data: firstCategory ? { category: firstCategory } : { route: 'rewatech://technicians' },
+      });
+      console.log(`Broadcasted topic notification to rewa_updates (${categorySummary})`);
+    } catch (err) {
+      console.warn(`Topic broadcast failed: ${err.message}`);
+    }
   }
 
   console.log(`Done! Published ${count} technician(s).`);

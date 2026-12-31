@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 import '../../core/constants/rewa_data.dart';
+import '../../core/utils/app_analytics.dart';
 import '../../core/utils/app_logger.dart';
 import '../../core/utils/app_toast.dart';
 import '../../core/utils/launch_helper.dart';
@@ -96,6 +97,7 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
       );
 
       await context.read<TechnicianRepository>().submitTechnician(submission);
+      AppAnalytics.logSubmitTechnician(categoryId, area);
 
       if (mounted) {
         await AppToast.success(

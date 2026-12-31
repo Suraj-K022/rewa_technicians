@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/rewa_data.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/app_analytics.dart';
 import '../../core/utils/app_toast.dart';
 import '../../core/utils/launch_helper.dart';
 import '../../data/models/technician.dart';
@@ -131,7 +132,13 @@ class TechnicianDetailScreen extends StatelessWidget {
           IconButton(
             tooltip: 'Share Contact',
             icon: const Icon(Icons.share_outlined),
-            onPressed: () => LaunchHelper.shareTechnician(technician, isHindi),
+            onPressed: () {
+              AppAnalytics.logShareTechnician(
+                technician.categoryId,
+                technician.area,
+              );
+              LaunchHelper.shareTechnician(technician, isHindi);
+            },
           ),
           IconButton(
             tooltip: 'Report Listing',
@@ -297,8 +304,13 @@ class TechnicianDetailScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: FilledButton.icon(
-                      onPressed: () =>
-                          LaunchHelper.callNumber(technician.phone),
+                      onPressed: () {
+                        AppAnalytics.logCall(
+                          technician.categoryId,
+                          technician.area,
+                        );
+                        LaunchHelper.callNumber(technician.phone);
+                      },
                       icon: const Icon(Icons.call),
                       label: Text(isHindi ? 'कॉल करें' : 'Call Now'),
                     ),
@@ -306,11 +318,17 @@ class TechnicianDetailScreen extends StatelessWidget {
                   SizedBox(width: 12.w),
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () => LaunchHelper.openWhatsApp(
-                        technician.phone,
-                        message:
-                            'Namaste ${technician.name}, Rewa Technician App se aapka number mila hai.',
-                      ),
+                      onPressed: () {
+                        AppAnalytics.logWhatsApp(
+                          technician.categoryId,
+                          technician.area,
+                        );
+                        LaunchHelper.openWhatsApp(
+                          technician.phone,
+                          message:
+                              'Namaste ${technician.name}, Rewa Technician App se aapka number mila hai.',
+                        );
+                      },
                       icon: const Icon(Icons.chat),
                       label: const Text('WhatsApp'),
                     ),

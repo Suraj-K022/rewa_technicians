@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/rewa_data.dart';
 import '../../core/router/app_router.dart';
+import '../../core/utils/app_analytics.dart';
 import '../../core/utils/launch_helper.dart';
 import '../providers/directory_provider.dart';
 import '../widgets/empty_state_view.dart';
@@ -198,13 +199,24 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
                                   },
                                   onToggleFavorite: () =>
                                       provider.toggleFavorite(tech.id),
-                                  onCall: () =>
-                                      LaunchHelper.callNumber(tech.phone),
-                                  onWhatsApp: () => LaunchHelper.openWhatsApp(
-                                    tech.phone,
-                                    message:
-                                        'Namaste ${tech.name}, Rewa Technician App se aapka number mila hai.',
-                                  ),
+                                  onCall: () {
+                                    AppAnalytics.logCall(
+                                      tech.categoryId,
+                                      tech.area,
+                                    );
+                                    LaunchHelper.callNumber(tech.phone);
+                                  },
+                                  onWhatsApp: () {
+                                    AppAnalytics.logWhatsApp(
+                                      tech.categoryId,
+                                      tech.area,
+                                    );
+                                    LaunchHelper.openWhatsApp(
+                                      tech.phone,
+                                      message:
+                                          'Namaste ${tech.name}, Rewa Technician App se aapka number mila hai.',
+                                    );
+                                  },
                                 );
                               },
                             ),

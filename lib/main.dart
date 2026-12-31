@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:io';
+import 'package:app_links/app_links.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -11,6 +14,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/app_logger.dart';
+import 'core/utils/deep_link_handler.dart';
+import 'core/utils/notification_service.dart';
 import 'data/repositories/technician_repo.dart';
 import 'firebase_options.dart';
 import 'presentation/providers/directory_provider.dart';
@@ -41,6 +46,8 @@ Future<void> main() async {
   );
   AppLogger.i('Firebase App Check activated');
 
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+
   final prefs = await SharedPreferences.getInstance();
   final repo = TechnicianRepository(prefs: prefs);
 
@@ -66,11 +73,46 @@ class RewaDirectoryApp extends StatefulWidget {
 
 class _RewaDirectoryAppState extends State<RewaDirectoryApp> {
   final _appRouter = AppRouter();
+  final _appLinks = AppLinks();
+  StreamSubscription<Uri>? _linkSub;
 
   @override
   void initState() {
     super.initState();
     _checkForPlayStoreUpdate();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initNotificationsAndLinks();
+    });
+  }
+
+  @override
+  void dispose() {
+    _linkSub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _initNotificationsAndLinks() async {
+    if (!mounted) return;
+    final provider = context.read<DirectoryProvider>();
+
+    await NotificationService.initialize(
+      router: _appRouter,
+      provider: provider,
+    );
+
+    try {
+      final initialUri = await _appLinks.getInitialLink();
+      if (initialUri != null && mounted) {
+        DeepLinkHandler.handleUri(initialUri, _appRouter, provider);
+      }
+      _linkSub = _appLinks.uriLinkStream.listen((uri) {
+        if (mounted) {
+          DeepLinkHandler.handleUri(uri, _appRouter, provider);
+        }
+      });
+    } catch (e) {
+      AppLogger.w('Deep link listener skipped: $e');
+    }
   }
 
   Future<void> _checkForPlayStoreUpdate() async {
