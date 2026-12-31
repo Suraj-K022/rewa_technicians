@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../core/theme/app_theme.dart';
 
 class ServiceCategoryStyle {
   final IconData icon;
@@ -51,12 +52,14 @@ class ServiceCategoryStyle {
 class ServiceCategoryCard extends StatelessWidget {
   final String categoryId;
   final String label;
+  final int? count;
   final VoidCallback onTap;
 
   const ServiceCategoryCard({
     super.key,
     required this.categoryId,
     required this.label,
+    this.count,
     required this.onTap,
   });
 
@@ -64,36 +67,60 @@ class ServiceCategoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = ServiceCategoryStyle.of(categoryId);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-          child: Row(
-            children: [
-              Container(
-                width: 38.w,
-                height: 38.w,
-                decoration: BoxDecoration(
-                  color: style.color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10.r),
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardTheme.color,
+        borderRadius: BorderRadius.circular(16.r),
+        boxShadow: AppTheme.cardShadow(context),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16.r),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+            child: Row(
+              children: [
+                Container(
+                  width: 40.w,
+                  height: 40.w,
+                  decoration: BoxDecoration(
+                    color: style.color.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Icon(style.icon, color: style.color, size: 21.sp),
                 ),
-                child: Icon(style.icon, color: style.color, size: 20.sp),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w600,
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              fontSize: 13.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
+                      if (count != null && count! > 0)
+                        Text(
+                          '$count',
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.w600,
+                            color: style.color,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/utils/app_analytics.dart';
 import '../../core/utils/app_logger.dart';
 import '../../data/models/technician.dart';
 import '../../data/repositories/technician_repo.dart';
@@ -9,15 +10,18 @@ class DirectoryProvider extends ChangeNotifier {
   final SharedPreferences _prefs;
 
   static const String _favKey = 'saved_favorite_tech_ids_v1';
+  static const String _recentKey = 'recent_tech_ids_v1';
 
   List<Technician> _allTechnicians = [];
   Set<String> _favoriteIds = {};
+  List<String> _recentIds = [];
   String _selectedLocality = 'All Rewa';
   String _selectedCategoryId = '';
   String _searchQuery = '';
   bool _verifiedOnly = false;
   bool _favoritesOnly = false;
   bool _isHindi = false;
+  bool _isDarkMode = false;
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -27,11 +31,14 @@ class DirectoryProvider extends ChangeNotifier {
   })  : _repo = repo,
         _prefs = prefs {
     _isHindi = _prefs.getBool('is_hindi_ui') ?? false;
+    _isDarkMode = _prefs.getBool('is_dark_mode') ?? false;
     _favoriteIds = (_prefs.getStringList(_favKey) ?? []).toSet();
+    _recentIds = List<String>.from(_prefs.getStringList(_recentKey) ?? []);
     loadTechnicians();
   }
 
   bool get isHindi => _isHindi;
+  bool get isDarkMode => _isDarkMode;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   String get selectedLocality => _selectedLocality;
@@ -40,8 +47,24 @@ class DirectoryProvider extends ChangeNotifier {
   bool get verifiedOnly => _verifiedOnly;
   bool get favoritesOnly => _favoritesOnly;
   int get favoriteCount => _favoriteIds.length;
+  DateTime? get lastSyncTime => _repo.lastSyncTime;
+  bool get isOfflineFallback => _repo.isUsingCachedFallback;
+
+  List<Technician> get recentTechnicians {
+    if (_recentIds.isEmpty || _allTechnicians.isEmpty) return [];
+    final byId = {for (final t in _allTechnicians) t.id: t};
+    return _recentIds.map((id) => byId[id]).whereType<Technician>().toList();
+  }
 
   bool isFavorite(String techId) => _favoriteIds.contains(techId);
+
+  int countForCategory(String categoryId) {
+    return _allTechnicians.where((tech) {
+      final matchesLocality = _selectedLocality == 'All Rewa' ||
+          tech.area.toLowerCase() == _selectedLocality.toLowerCase();
+      return matchesLocality && tech.categoryId == categoryId;
+    }).length;
+  }
 
   List<Technician> get filteredTechnicians {
     return _allTechnicians.where((tech) {
@@ -94,6 +117,16 @@ class DirectoryProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> markViewed(String techId) async {
+    _recentIds.remove(techId);
+    _recentIds.insert(0, techId);
+    if (_recentIds.length > 5) {
+      _recentIds = _recentIds.sublist(0, 5);
+    }
+    await _prefs.setStringList(_recentKey, _recentIds);
+    notifyListeners();
+  }
+
   void setLocality(String locality) {
     _selectedLocality = locality;
     notifyListeners();
@@ -131,6 +164,14 @@ class DirectoryProvider extends ChangeNotifier {
     _isHindi = !_isHindi;
     await _prefs.setBool('is_hindi_ui', _isHindi);
     AppLogger.d('Switched language to ${_isHindi ? "Hindi" : "English"}');
+    AppAnalytics.logLanguageToggle(_isHindi);
+    notifyListeners();
+  }
+
+  Future<void> toggleDarkMode() async {
+    _isDarkMode = !_isDarkMode;
+    await _prefs.setBool('is_dark_mode', _isDarkMode);
+    AppLogger.d('Switched theme to ${_isDarkMode ? "Dark" : "Light"}');
     notifyListeners();
   }
 }

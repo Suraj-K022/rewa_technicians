@@ -1,8 +1,11 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/rewa_data.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/app_analytics.dart';
 import '../../core/utils/app_toast.dart';
 import '../../core/utils/launch_helper.dart';
 import '../../data/models/technician.dart';
@@ -22,11 +25,41 @@ class TechnicianDetailScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(
-          isHindi ? 'रिपोर्ट / नंबर हटाएं' : 'Report / Request Removal',
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.r),
+        ),
+        titlePadding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 8.h),
+        contentPadding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 16.h),
+        actionsPadding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.h),
+        title: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(8.w),
+              decoration: BoxDecoration(
+                color: Colors.red.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10.r),
+              ),
+              child: Icon(
+                Icons.flag_rounded,
+                color: Colors.red,
+                size: 20.sp,
+              ),
+            ),
+            SizedBox(width: 10.w),
+            Expanded(
+              child: Text(
+                isHindi ? 'रिपोर्ट / नंबर हटाएं' : 'Report / Request Removal',
+                style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+            ),
+          ],
         ),
         content: TextField(
           controller: controller,
+          maxLines: 3,
           decoration: InputDecoration(
             hintText: isHindi
                 ? 'कारण लिखें (गलत नंबर, उपलब्ध नहीं, आदि)'
@@ -34,13 +67,22 @@ class TechnicianDetailScreen extends StatelessWidget {
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(isHindi ? 'रद्द करें' : 'Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(isHindi ? 'भेजें' : 'Submit'),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(isHindi ? 'रद्द करें' : 'Cancel'),
+                ),
+              ),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(isHindi ? 'भेजें' : 'Submit'),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -90,7 +132,13 @@ class TechnicianDetailScreen extends StatelessWidget {
           IconButton(
             tooltip: 'Share Contact',
             icon: const Icon(Icons.share_outlined),
-            onPressed: () => LaunchHelper.shareTechnician(technician, isHindi),
+            onPressed: () {
+              AppAnalytics.logShareTechnician(
+                technician.categoryId,
+                technician.area,
+              );
+              LaunchHelper.shareTechnician(technician, isHindi);
+            },
           ),
           IconButton(
             tooltip: 'Report Listing',
@@ -101,28 +149,36 @@ class TechnicianDetailScreen extends StatelessWidget {
       ),
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.all(16.w),
+          padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 16.h),
           child: Column(
             children: [
               Expanded(
                 child: ListView(
                   children: [
-                    Card(
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).cardTheme.color,
+                        borderRadius: BorderRadius.circular(16.r),
+                        boxShadow: AppTheme.cardShadow(context),
+                      ),
                       child: Padding(
                         padding: EdgeInsets.all(16.w),
                         child: Row(
                           children: [
-                            Container(
-                              width: 56.w,
-                              height: 56.w,
-                              decoration: BoxDecoration(
-                                color: style.color.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(14.r),
-                              ),
-                              child: Icon(
-                                style.icon,
-                                color: style.color,
-                                size: 28.sp,
+                            Hero(
+                              tag: 'tech-avatar-${technician.id}',
+                              child: Container(
+                                width: 56.w,
+                                height: 56.w,
+                                decoration: BoxDecoration(
+                                  color: style.color.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(14.r),
+                                ),
+                                child: Icon(
+                                  style.icon,
+                                  color: style.color,
+                                  size: 28.sp,
+                                ),
                               ),
                             ),
                             SizedBox(width: 14.w),
@@ -141,15 +197,44 @@ class TechnicianDetailScreen extends StatelessWidget {
                                         ),
                                   ),
                                   SizedBox(height: 4.h),
-                                  Text(
-                                    technician.phone,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(
-                                          fontSize: 14.sp,
-                                          color: Colors.grey.shade700,
+                                  Row(
+                                    children: [
+                                      Text(
+                                        technician.phone,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium
+                                            ?.copyWith(
+                                              fontSize: 14.sp,
+                                              color: Colors.grey.shade700,
+                                            ),
+                                      ),
+                                      SizedBox(width: 4.w),
+                                      InkWell(
+                                        borderRadius:
+                                            BorderRadius.circular(8.r),
+                                        onTap: () async {
+                                          await Clipboard.setData(
+                                            ClipboardData(
+                                              text: technician.phone,
+                                            ),
+                                          );
+                                          await AppToast.info(
+                                            isHindi
+                                                ? 'नंबर कॉपी हो गया'
+                                                : 'Phone number copied',
+                                          );
+                                        },
+                                        child: Padding(
+                                          padding: EdgeInsets.all(4.w),
+                                          child: Icon(
+                                            Icons.copy_rounded,
+                                            size: 16.sp,
+                                            color: Colors.indigo,
+                                          ),
                                         ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -168,7 +253,12 @@ class TechnicianDetailScreen extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 12.h),
-                    Card(
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).cardTheme.color,
+                        borderRadius: BorderRadius.circular(16.r),
+                        boxShadow: AppTheme.cardShadow(context),
+                      ),
                       child: Padding(
                         padding: EdgeInsets.all(16.w),
                         child: Column(
@@ -214,8 +304,13 @@ class TechnicianDetailScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: FilledButton.icon(
-                      onPressed: () =>
-                          LaunchHelper.callNumber(technician.phone),
+                      onPressed: () {
+                        AppAnalytics.logCall(
+                          technician.categoryId,
+                          technician.area,
+                        );
+                        LaunchHelper.callNumber(technician.phone);
+                      },
                       icon: const Icon(Icons.call),
                       label: Text(isHindi ? 'कॉल करें' : 'Call Now'),
                     ),
@@ -223,11 +318,17 @@ class TechnicianDetailScreen extends StatelessWidget {
                   SizedBox(width: 12.w),
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () => LaunchHelper.openWhatsApp(
-                        technician.phone,
-                        message:
-                            'Namaste ${technician.name}, Rewa Technician App se aapka number mila hai.',
-                      ),
+                      onPressed: () {
+                        AppAnalytics.logWhatsApp(
+                          technician.categoryId,
+                          technician.area,
+                        );
+                        LaunchHelper.openWhatsApp(
+                          technician.phone,
+                          message:
+                              'Namaste ${technician.name}, Rewa Technician App se aapka number mila hai.',
+                        );
+                      },
                       icon: const Icon(Icons.chat),
                       label: const Text('WhatsApp'),
                     ),

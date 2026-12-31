@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 import '../../core/constants/rewa_data.dart';
+import '../../core/utils/app_analytics.dart';
 import '../../core/utils/app_logger.dart';
 import '../../core/utils/app_toast.dart';
 import '../../core/utils/launch_helper.dart';
@@ -96,6 +97,7 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
       );
 
       await context.read<TechnicianRepository>().submitTechnician(submission);
+      AppAnalytics.logSubmitTechnician(categoryId, area);
 
       if (mounted) {
         await AppToast.success(
@@ -124,7 +126,7 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
       body: ReactiveForm(
         formGroup: _form,
         child: ListView(
-          padding: EdgeInsets.all(16.w),
+          padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 20.h),
           children: [
             Card(
               child: Padding(
@@ -155,10 +157,10 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
                 ),
               ),
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 12.h),
             Card(
               child: Padding(
-                padding: EdgeInsets.all(16.w),
+                padding: EdgeInsets.all(14.w),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/utils/app_logger.dart';
@@ -15,6 +16,16 @@ class TechnicianRepository {
   static const String _subCountKey = 'daily_sub_count_';
   static const Duration _cacheTtl = Duration(hours: 24);
 
+  bool _lastFetchUsedCacheFallback = false;
+
+  bool get isUsingCachedFallback => _lastFetchUsedCacheFallback;
+
+  DateTime? get lastSyncTime {
+    final ms = _prefs.getInt(_cacheTimeKey);
+    if (ms == null || ms <= 0) return null;
+    return DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
   TechnicianRepository({
     FirebaseFirestore? firestore,
     required SharedPreferences prefs,
@@ -29,6 +40,7 @@ class TechnicianRepository {
         _cacheTtl;
 
     if (!forceRefresh && cachedList.isNotEmpty && isCacheFresh) {
+      _lastFetchUsedCacheFallback = false;
       AppLogger.d('Returning ${cachedList.length} technicians from 24h cache');
       return cachedList;
     }
@@ -52,14 +64,17 @@ class TechnicianRepository {
       });
 
       await _saveToCache(freshList);
+      _lastFetchUsedCacheFallback = false;
       AppLogger.i('Fetched and cached ${freshList.length} technicians from Firestore');
       return freshList;
     } catch (e, st) {
       AppLogger.e('Failed to fetch technicians from Firestore', e, st);
       if (cachedList.isNotEmpty) {
+        _lastFetchUsedCacheFallback = true;
         AppLogger.w('Falling back to ${cachedList.length} cached technicians');
         return cachedList;
       }
+      _lastFetchUsedCacheFallback = false;
       rethrow;
     }
   }
@@ -75,6 +90,15 @@ class TechnicianRepository {
 
     final payload = submission.toJson()
       ..['submittedAt'] = FieldValue.serverTimestamp();
+
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token != null && token.isNotEmpty) {
+        payload['fcmToken'] = token;
+      }
+    } catch (_) {
+      // Optional token for approval notification; never block submission
+    }
 
     await _firestore
         .collection('submissions')
