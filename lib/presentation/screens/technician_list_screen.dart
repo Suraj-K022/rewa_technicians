@@ -147,29 +147,33 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
                               provider.resetFilters();
                             },
                           )
-                        : ListView.builder(
-                            padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 16.h),
-                            itemCount: items.length,
-                            itemBuilder: (context, index) {
-                              final tech = items[index];
-                              return TechnicianCard(
-                                technician: tech,
-                                isHindi: isHindi,
-                                isFavorite: provider.isFavorite(tech.id),
-                                onTap: () => context.router.push(
-                                  TechnicianDetailRoute(technician: tech),
-                                ),
-                                onToggleFavorite: () =>
-                                    provider.toggleFavorite(tech.id),
-                                onCall: () =>
-                                    LaunchHelper.callNumber(tech.phone),
-                                onWhatsApp: () => LaunchHelper.openWhatsApp(
-                                  tech.phone,
-                                  message:
-                                      'Namaste ${tech.name}, Rewa Technician App se aapka number mila hai.',
-                                ),
-                              );
-                            },
+                        : RefreshIndicator(
+                            onRefresh: () =>
+                                provider.loadTechnicians(forceRefresh: true),
+                            child: ListView.builder(
+                              padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 16.h),
+                              itemCount: items.length,
+                              itemBuilder: (context, index) {
+                                final tech = items[index];
+                                return TechnicianCard(
+                                  technician: tech,
+                                  isHindi: isHindi,
+                                  isFavorite: provider.isFavorite(tech.id),
+                                  onTap: () => context.router.push(
+                                    TechnicianDetailRoute(technician: tech),
+                                  ),
+                                  onToggleFavorite: () =>
+                                      provider.toggleFavorite(tech.id),
+                                  onCall: () =>
+                                      LaunchHelper.callNumber(tech.phone),
+                                  onWhatsApp: () => LaunchHelper.openWhatsApp(
+                                    tech.phone,
+                                    message:
+                                        'Namaste ${tech.name}, Rewa Technician App se aapka number mila hai.',
+                                  ),
+                                );
+                              },
+                            ),
                           ),
           ),
         ],

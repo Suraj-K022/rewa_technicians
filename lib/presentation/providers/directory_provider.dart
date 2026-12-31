@@ -46,6 +46,14 @@ class DirectoryProvider extends ChangeNotifier {
 
   bool isFavorite(String techId) => _favoriteIds.contains(techId);
 
+  int countForCategory(String categoryId) {
+    return _allTechnicians.where((tech) {
+      final matchesLocality = _selectedLocality == 'All Rewa' ||
+          tech.area.toLowerCase() == _selectedLocality.toLowerCase();
+      return matchesLocality && tech.categoryId == categoryId;
+    }).length;
+  }
+
   List<Technician> get filteredTechnicians {
     return _allTechnicians.where((tech) {
       if (_favoritesOnly && !_favoriteIds.contains(tech.id)) return false;

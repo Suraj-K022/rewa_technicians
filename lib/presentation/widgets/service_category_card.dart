@@ -52,12 +52,14 @@ class ServiceCategoryStyle {
 class ServiceCategoryCard extends StatelessWidget {
   final String categoryId;
   final String label;
+  final int? count;
   final VoidCallback onTap;
 
   const ServiceCategoryCard({
     super.key,
     required this.categoryId,
     required this.label,
+    this.count,
     required this.onTap,
   });
 
@@ -92,14 +94,29 @@ class ServiceCategoryCard extends StatelessWidget {
                 ),
                 SizedBox(width: 10.w),
                 Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w600,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              fontSize: 13.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                      if (count != null && count! > 0)
+                        Text(
+                          '$count',
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.w600,
+                            color: style.color,
+                          ),
                         ),
+                    ],
                   ),
                 ),
               ],

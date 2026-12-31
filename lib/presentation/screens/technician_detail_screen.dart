@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/rewa_data.dart';
@@ -23,11 +24,41 @@ class TechnicianDetailScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(
-          isHindi ? 'रिपोर्ट / नंबर हटाएं' : 'Report / Request Removal',
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.r),
+        ),
+        titlePadding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 8.h),
+        contentPadding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 16.h),
+        actionsPadding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.h),
+        title: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(8.w),
+              decoration: BoxDecoration(
+                color: Colors.red.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10.r),
+              ),
+              child: Icon(
+                Icons.flag_rounded,
+                color: Colors.red,
+                size: 20.sp,
+              ),
+            ),
+            SizedBox(width: 10.w),
+            Expanded(
+              child: Text(
+                isHindi ? 'रिपोर्ट / नंबर हटाएं' : 'Report / Request Removal',
+                style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+            ),
+          ],
         ),
         content: TextField(
           controller: controller,
+          maxLines: 3,
           decoration: InputDecoration(
             hintText: isHindi
                 ? 'कारण लिखें (गलत नंबर, उपलब्ध नहीं, आदि)'
@@ -35,13 +66,22 @@ class TechnicianDetailScreen extends StatelessWidget {
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(isHindi ? 'रद्द करें' : 'Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(isHindi ? 'भेजें' : 'Submit'),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(isHindi ? 'रद्द करें' : 'Cancel'),
+                ),
+              ),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(isHindi ? 'भेजें' : 'Submit'),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -150,15 +190,44 @@ class TechnicianDetailScreen extends StatelessWidget {
                                         ),
                                   ),
                                   SizedBox(height: 4.h),
-                                  Text(
-                                    technician.phone,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(
-                                          fontSize: 14.sp,
-                                          color: Colors.grey.shade700,
+                                  Row(
+                                    children: [
+                                      Text(
+                                        technician.phone,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium
+                                            ?.copyWith(
+                                              fontSize: 14.sp,
+                                              color: Colors.grey.shade700,
+                                            ),
+                                      ),
+                                      SizedBox(width: 4.w),
+                                      InkWell(
+                                        borderRadius:
+                                            BorderRadius.circular(8.r),
+                                        onTap: () async {
+                                          await Clipboard.setData(
+                                            ClipboardData(
+                                              text: technician.phone,
+                                            ),
+                                          );
+                                          await AppToast.info(
+                                            isHindi
+                                                ? 'नंबर कॉपी हो गया'
+                                                : 'Phone number copied',
+                                          );
+                                        },
+                                        child: Padding(
+                                          padding: EdgeInsets.all(4.w),
+                                          child: Icon(
+                                            Icons.copy_rounded,
+                                            size: 16.sp,
+                                            color: Colors.indigo,
+                                          ),
                                         ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),

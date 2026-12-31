@@ -318,14 +318,25 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     itemBuilder: (context, index) {
                       final cat = RewaData.categories[index];
-                      return ServiceCategoryCard(
-                        categoryId: cat['id']!,
-                        label: isHindi ? cat['hi']! : cat['en']!,
-                        onTap: () {
-                          final provider = context.read<DirectoryProvider>();
-                          provider.resetFilters();
-                          provider.setCategory(cat['id']!);
-                          context.router.push(const TechnicianListRoute());
+                      return Builder(
+                        builder: (itemContext) {
+                          final count =
+                              itemContext.select<DirectoryProvider, int>(
+                            (p) => p.countForCategory(cat['id']!),
+                          );
+                          return ServiceCategoryCard(
+                            categoryId: cat['id']!,
+                            label: isHindi ? cat['hi']! : cat['en']!,
+                            count: count,
+                            onTap: () {
+                              final provider =
+                                  itemContext.read<DirectoryProvider>();
+                              provider.resetFilters();
+                              provider.setCategory(cat['id']!);
+                              itemContext.router
+                                  .push(const TechnicianListRoute());
+                            },
+                          );
                         },
                       );
                     },
