@@ -22,6 +22,7 @@ import 'presentation/providers/directory_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ScreenUtil.ensureScreenSize();
 
   try {
     await Firebase.initializeApp(
