@@ -23,30 +23,41 @@ import 'presentation/providers/directory_provider.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  AppLogger.i('Firebase initialized');
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    ).timeout(const Duration(seconds: 5));
+    AppLogger.i('Firebase initialized');
 
-  // Crashlytics setup for Closed Testing & Production stability
-  FlutterError.onError = (details) {
-    AppLogger.e('Flutter fatal error', details.exception, details.stack);
-    FirebaseCrashlytics.instance.recordFlutterFatalError(details);
-  };
-  PlatformDispatcher.instance.onError = (error, stack) {
-    AppLogger.e('Platform dispatcher error', error, stack);
-    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-    return true;
-  };
+    // Crashlytics setup for Closed Testing & Production stability
+    FlutterError.onError = (details) {
+      AppLogger.e('Flutter fatal error', details.exception, details.stack);
+      FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+    };
+    PlatformDispatcher.instance.onError = (error, stack) {
+      AppLogger.e('Platform dispatcher error', error, stack);
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      return true;
+    };
 
-  // Protects Firestore writes from bots without requiring user login
-  await FirebaseAppCheck.instance.activate(
-    androidProvider:
-        kReleaseMode ? AndroidProvider.playIntegrity : AndroidProvider.debug,
-  );
-  AppLogger.i('Firebase App Check activated');
+    // Protects Firestore writes from bots without blocking app startup
+    unawaited(
+      FirebaseAppCheck.instance
+          .activate(
+            androidProvider: kReleaseMode
+                ? AndroidProvider.playIntegrity
+                : AndroidProvider.debug,
+          )
+          .then((_) => AppLogger.i('Firebase App Check activated'))
+          .catchError((Object e) {
+        AppLogger.w('Firebase App Check skipped: $e');
+      }),
+    );
 
-  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  } catch (e, st) {
+    AppLogger.e('Firebase startup warning', e, st);
+  }
 
   final prefs = await SharedPreferences.getInstance();
   final repo = TechnicianRepository(prefs: prefs);
