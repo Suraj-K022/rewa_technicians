@@ -15,6 +15,8 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isHindi = context.select<DirectoryProvider, bool>((p) => p.isHindi);
+    final isDarkMode =
+        context.select<DirectoryProvider, bool>((p) => p.isDarkMode);
 
     return Scaffold(
       appBar: AppBar(title: Text(isHindi ? 'सेटिंग्स' : 'Settings')),
@@ -36,6 +38,19 @@ class SettingsScreen extends StatelessWidget {
                   value: isHindi,
                   onChanged: (_) =>
                       context.read<DirectoryProvider>().toggleLanguage(),
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: const Icon(Icons.dark_mode_outlined),
+                  title: Text(isHindi ? 'डार्क मोड' : 'Dark Mode'),
+                  subtitle: Text(
+                    isHindi
+                        ? 'डार्क या लाइट थीम चुनें'
+                        : 'Switch between Light & Dark theme',
+                  ),
+                  value: isDarkMode,
+                  onChanged: (_) =>
+                      context.read<DirectoryProvider>().toggleDarkMode(),
                 ),
                 const Divider(height: 1),
                 ListTile(

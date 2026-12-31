@@ -18,6 +18,7 @@ class DirectoryProvider extends ChangeNotifier {
   bool _verifiedOnly = false;
   bool _favoritesOnly = false;
   bool _isHindi = false;
+  bool _isDarkMode = false;
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -27,11 +28,13 @@ class DirectoryProvider extends ChangeNotifier {
   })  : _repo = repo,
         _prefs = prefs {
     _isHindi = _prefs.getBool('is_hindi_ui') ?? false;
+    _isDarkMode = _prefs.getBool('is_dark_mode') ?? false;
     _favoriteIds = (_prefs.getStringList(_favKey) ?? []).toSet();
     loadTechnicians();
   }
 
   bool get isHindi => _isHindi;
+  bool get isDarkMode => _isDarkMode;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   String get selectedLocality => _selectedLocality;
@@ -131,6 +134,13 @@ class DirectoryProvider extends ChangeNotifier {
     _isHindi = !_isHindi;
     await _prefs.setBool('is_hindi_ui', _isHindi);
     AppLogger.d('Switched language to ${_isHindi ? "Hindi" : "English"}');
+    notifyListeners();
+  }
+
+  Future<void> toggleDarkMode() async {
+    _isDarkMode = !_isDarkMode;
+    await _prefs.setBool('is_dark_mode', _isDarkMode);
+    AppLogger.d('Switched theme to ${_isDarkMode ? "Dark" : "Light"}');
     notifyListeners();
   }
 }

@@ -88,6 +88,9 @@ class _RewaDirectoryAppState extends State<RewaDirectoryApp> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark =
+        context.select<DirectoryProvider, bool>((p) => p.isDarkMode);
+
     return ScreenUtilInit(
       designSize: const Size(360, 800),
       minTextAdapt: true,
@@ -99,7 +102,7 @@ class _RewaDirectoryAppState extends State<RewaDirectoryApp> {
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
-          themeMode: ThemeMode.system,
+          themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
           routerConfig: _appRouter.config(),
         ),
       ),
