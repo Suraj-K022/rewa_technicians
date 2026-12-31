@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /technicians/{techId} {
+      allow read: if resource.data.isActive == true;
+      allow write: if false;
+    }
+
+    match /submissions/{subId} {
+      allow create: if request.resource.data.consentGiven == true
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() >= 2
+                    && request.resource.data.name.size() <= 100
+                    && request.resource.data.phone is string
+                    && request.resource.data.phone.size() == 10
+                    && request.resource.data.note.size() <= 300;
+      allow read, update, delete: if false;
+    }
+
+    match /reports/{reportId} {
+      allow create: if request.resource.data.technicianId is string
+                    && request.resource.data.reason is string
+                    && request.resource.data.reason.size() <= 300;
+      allow read, update, delete: if false;
+    }
+  }
+}

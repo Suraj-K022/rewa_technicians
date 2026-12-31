@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "551370643789",
+    "project_id": "rewa-technicians",
+    "storage_bucket": "rewa-technicians.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:551370643789:android:d2c9f8834ba71ac559ff04",
+        "android_client_info": {
+          "package_name": "com.rewa.rewa_technicians"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB-FMXiNn0BmmbX8xADFoMd7bX_1CdUMbw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

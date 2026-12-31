@@ -1,0 +1,135 @@
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/utils/app_logger.dart';
+import '../../data/models/technician.dart';
+import '../../data/repositories/technician_repo.dart';
+
+class DirectoryProvider extends ChangeNotifier {
+  final TechnicianRepository _repo;
+  final SharedPreferences _prefs;
+
+  static const String _favKey = 'saved_favorite_tech_ids_v1';
+
+  List<Technician> _allTechnicians = [];
+  Set<String> _favoriteIds = {};
+  String _selectedLocality = 'All Rewa';
+  String _selectedCategoryId = '';
+  String _searchQuery = '';
+  bool _verifiedOnly = false;
+  bool _favoritesOnly = false;
+  bool _isHindi = false;
+  bool _isLoading = false;
+  String? _errorMessage;
+
+  DirectoryProvider({
+    required TechnicianRepository repo,
+    required SharedPreferences prefs,
+  })  : _repo = repo,
+        _prefs = prefs {
+    _isHindi = _prefs.getBool('is_hindi_ui') ?? false;
+    _favoriteIds = (_prefs.getStringList(_favKey) ?? []).toSet();
+    loadTechnicians();
+  }
+
+  bool get isHindi => _isHindi;
+  bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
+  String get selectedLocality => _selectedLocality;
+  String get selectedCategoryId => _selectedCategoryId;
+  bool get verifiedOnly => _verifiedOnly;
+  bool get favoritesOnly => _favoritesOnly;
+  int get favoriteCount => _favoriteIds.length;
+
+  bool isFavorite(String techId) => _favoriteIds.contains(techId);
+
+  List<Technician> get filteredTechnicians {
+    return _allTechnicians.where((tech) {
+      if (_favoritesOnly && !_favoriteIds.contains(tech.id)) return false;
+      if (_verifiedOnly && !tech.isVerified) return false;
+
+      final matchesLocality = _selectedLocality == 'All Rewa' ||
+          tech.area.toLowerCase() == _selectedLocality.toLowerCase();
+      final matchesCategory = _selectedCategoryId.isEmpty ||
+          tech.categoryId == _selectedCategoryId;
+
+      final q = _searchQuery.trim().toLowerCase();
+      final matchesQuery = q.isEmpty ||
+          tech.name.toLowerCase().contains(q) ||
+          tech.area.toLowerCase().contains(q) ||
+          tech.note.toLowerCase().contains(q) ||
+          tech.searchKeywords.any((kw) => kw.toLowerCase().contains(q));
+
+      return matchesLocality && matchesCategory && matchesQuery;
+    }).toList();
+  }
+
+  Future<void> loadTechnicians({bool forceRefresh = false}) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      _allTechnicians = await _repo.getTechnicians(forceRefresh: forceRefresh);
+      AppLogger.d('DirectoryProvider loaded ${_allTechnicians.length} technicians');
+    } catch (e, st) {
+      AppLogger.e('DirectoryProvider failed to load technicians', e, st);
+      _errorMessage = _isHindi
+          ? 'इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।'
+          : 'Unable to load directory. Check internet connection.';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> toggleFavorite(String techId) async {
+    if (_favoriteIds.contains(techId)) {
+      _favoriteIds.remove(techId);
+    } else {
+      _favoriteIds.add(techId);
+    }
+    await _prefs.setStringList(_favKey, _favoriteIds.toList());
+    AppLogger.d('Toggled favorite $techId (total: ${_favoriteIds.length})');
+    notifyListeners();
+  }
+
+  void setLocality(String locality) {
+    _selectedLocality = locality;
+    notifyListeners();
+  }
+
+  void setCategory(String categoryId) {
+    _selectedCategoryId = categoryId;
+    notifyListeners();
+  }
+
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+    notifyListeners();
+  }
+
+  void toggleVerifiedOnly() {
+    _verifiedOnly = !_verifiedOnly;
+    notifyListeners();
+  }
+
+  void setFavoritesOnly(bool value) {
+    _favoritesOnly = value;
+    notifyListeners();
+  }
+
+  void resetFilters({bool favoritesOnly = false}) {
+    _selectedCategoryId = '';
+    _searchQuery = '';
+    _verifiedOnly = false;
+    _favoritesOnly = favoritesOnly;
+    notifyListeners();
+  }
+
+  Future<void> toggleLanguage() async {
+    _isHindi = !_isHindi;
+    await _prefs.setBool('is_hindi_ui', _isHindi);
+    AppLogger.d('Switched language to ${_isHindi ? "Hindi" : "English"}');
+    notifyListeners();
+  }
+}

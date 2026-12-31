@@ -1,0 +1,37 @@
+class RewaData {
+  // Replace with your admin WhatsApp number (with 91 country code, no +)
+  static const String adminWhatsApp = '919876543210';
+  static const String privacyPolicyUrl = 'https://example.com/privacy-policy';
+  static const String playStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.rewa.technicians';
+
+  static const List<Map<String, String>> categories = [
+    {'id': 'electrician', 'en': 'Electrician', 'hi': 'इलेक्ट्रीशियन'},
+    {'id': 'plumber', 'en': 'Plumber', 'hi': 'प्लंबर'},
+    {'id': 'ac_cooler', 'en': 'AC & Cooler', 'hi': 'एसी और कूलर'},
+    {'id': 'carpenter', 'en': 'Carpenter', 'hi': 'बढ़ई (कारपेंटर)'},
+    {'id': 'mechanic', 'en': 'Tractor & Auto Mechanic', 'hi': 'मैकेनिक'},
+    {'id': 'water_tanker', 'en': 'Water Tanker', 'hi': 'वाटर टैंकर'},
+  ];
+
+  static const List<String> localities = [
+    'All Rewa',
+    'Sirmaur Chauraha',
+    'Civil Lines',
+    'University Road',
+    'Narendra Nagar',
+    'Ratahara',
+    'Boda Bag',
+    'Padra',
+    'Chorhat / Gurh Road',
+    'Huzur Rural',
+  ];
+
+  static String categoryLabel(String id, bool isHindi) {
+    final match = categories.firstWhere(
+      (c) => c['id'] == id,
+      orElse: () => {'en': id, 'hi': id},
+    );
+    return isHindi ? match['hi']! : match['en']!;
+  }
+}
