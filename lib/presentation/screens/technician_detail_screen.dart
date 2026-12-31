@@ -142,7 +142,7 @@ class TechnicianDetailScreen extends StatelessWidget {
       ),
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.all(16.w),
+          padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 16.h),
           child: Column(
             children: [
               Expanded(

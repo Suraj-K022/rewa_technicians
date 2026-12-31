@@ -12,16 +12,43 @@ import '../providers/directory_provider.dart';
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
+  String _formatSyncTime(DateTime? dt, bool isHindi) {
+    if (dt == null) {
+      return isHindi
+          ? 'ताज़ा मिस्त्री सूची डाउनलोड करें'
+          : 'Fetch latest verified contacts';
+    }
+    final diff = DateTime.now().difference(dt);
+    if (diff.inMinutes < 1) {
+      return isHindi ? 'अंतिम अपडेट: अभी' : 'Last synced: Just now';
+    }
+    if (diff.inHours < 1) {
+      return isHindi
+          ? 'अंतिम अपडेट: ${diff.inMinutes} मिनट पहले'
+          : 'Last synced: ${diff.inMinutes}m ago';
+    }
+    if (diff.inDays < 1) {
+      return isHindi
+          ? 'अंतिम अपडेट: ${diff.inHours} घंटे पहले'
+          : 'Last synced: ${diff.inHours}h ago';
+    }
+    return isHindi
+        ? 'अंतिम अपडेट: ${diff.inDays} दिन पहले'
+        : 'Last synced: ${diff.inDays}d ago';
+  }
+
   @override
   Widget build(BuildContext context) {
     final isHindi = context.select<DirectoryProvider, bool>((p) => p.isHindi);
     final isDarkMode =
         context.select<DirectoryProvider, bool>((p) => p.isDarkMode);
+    final lastSync =
+        context.select<DirectoryProvider, DateTime?>((p) => p.lastSyncTime);
 
     return Scaffold(
       appBar: AppBar(title: Text(isHindi ? 'सेटिंग्स' : 'Settings')),
       body: ListView(
-        padding: EdgeInsets.all(16.w),
+        padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 20.h),
         children: [
           Card(
             clipBehavior: Clip.antiAlias,
@@ -29,7 +56,8 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 SwitchListTile(
                   secondary: const Icon(Icons.translate),
-                  title: Text(isHindi ? 'हिंदी भाषा' : 'Hindi Language (हिंदी)'),
+                  title:
+                      Text(isHindi ? 'हिंदी भाषा' : 'Hindi Language (हिंदी)'),
                   subtitle: Text(
                     isHindi
                         ? 'ऐप की भाषा बदलें'
@@ -55,13 +83,9 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.refresh),
-                  title:
-                      Text(isHindi ? 'सूची अपडेट करें' : 'Refresh Directory Now'),
-                  subtitle: Text(
-                    isHindi
-                        ? 'ताज़ा मिस्त्री सूची डाउनलोड करें'
-                        : 'Fetch latest verified contacts',
-                  ),
+                  title: Text(
+                      isHindi ? 'सूची अपडेट करें' : 'Refresh Directory Now'),
+                  subtitle: Text(_formatSyncTime(lastSync, isHindi)),
                   onTap: () async {
                     await context
                         .read<DirectoryProvider>()

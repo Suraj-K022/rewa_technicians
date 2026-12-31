@@ -124,7 +124,7 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
       body: ReactiveForm(
         formGroup: _form,
         child: ListView(
-          padding: EdgeInsets.all(16.w),
+          padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 20.h),
           children: [
             Card(
               child: Padding(
@@ -155,10 +155,10 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
                 ),
               ),
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 12.h),
             Card(
               child: Padding(
-                padding: EdgeInsets.all(16.w),
+                padding: EdgeInsets.all(14.w),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

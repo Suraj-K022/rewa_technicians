@@ -9,9 +9,11 @@ class DirectoryProvider extends ChangeNotifier {
   final SharedPreferences _prefs;
 
   static const String _favKey = 'saved_favorite_tech_ids_v1';
+  static const String _recentKey = 'recent_tech_ids_v1';
 
   List<Technician> _allTechnicians = [];
   Set<String> _favoriteIds = {};
+  List<String> _recentIds = [];
   String _selectedLocality = 'All Rewa';
   String _selectedCategoryId = '';
   String _searchQuery = '';
@@ -30,6 +32,7 @@ class DirectoryProvider extends ChangeNotifier {
     _isHindi = _prefs.getBool('is_hindi_ui') ?? false;
     _isDarkMode = _prefs.getBool('is_dark_mode') ?? false;
     _favoriteIds = (_prefs.getStringList(_favKey) ?? []).toSet();
+    _recentIds = List<String>.from(_prefs.getStringList(_recentKey) ?? []);
     loadTechnicians();
   }
 
@@ -43,6 +46,14 @@ class DirectoryProvider extends ChangeNotifier {
   bool get verifiedOnly => _verifiedOnly;
   bool get favoritesOnly => _favoritesOnly;
   int get favoriteCount => _favoriteIds.length;
+  DateTime? get lastSyncTime => _repo.lastSyncTime;
+  bool get isOfflineFallback => _repo.isUsingCachedFallback;
+
+  List<Technician> get recentTechnicians {
+    if (_recentIds.isEmpty || _allTechnicians.isEmpty) return [];
+    final byId = {for (final t in _allTechnicians) t.id: t};
+    return _recentIds.map((id) => byId[id]).whereType<Technician>().toList();
+  }
 
   bool isFavorite(String techId) => _favoriteIds.contains(techId);
 
@@ -102,6 +113,16 @@ class DirectoryProvider extends ChangeNotifier {
     }
     await _prefs.setStringList(_favKey, _favoriteIds.toList());
     AppLogger.d('Toggled favorite $techId (total: ${_favoriteIds.length})');
+    notifyListeners();
+  }
+
+  Future<void> markViewed(String techId) async {
+    _recentIds.remove(techId);
+    _recentIds.insert(0, techId);
+    if (_recentIds.length > 5) {
+      _recentIds = _recentIds.sublist(0, 5);
+    }
+    await _prefs.setStringList(_recentKey, _recentIds);
     notifyListeners();
   }
 

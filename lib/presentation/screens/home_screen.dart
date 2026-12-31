@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/rewa_data.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/models/technician.dart';
 import '../providers/directory_provider.dart';
 import '../widgets/service_category_card.dart';
 
@@ -111,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: EdgeInsets.zero,
           children: [
             Container(
-              padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 22.h),
+              padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 18.h),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [AppTheme.deepIndigo, AppTheme.primaryIndigo],
@@ -281,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.all(16.w),
+              padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 20.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -341,7 +342,123 @@ class _HomeScreenState extends State<HomeScreen> {
                       );
                     },
                   ),
-                  SizedBox(height: 22.h),
+                  SizedBox(height: 18.h),
+                  Builder(
+                    builder: (recentCtx) {
+                      final recents = recentCtx
+                          .select<DirectoryProvider, List<Technician>>(
+                        (p) => p.recentTechnicians,
+                      );
+                      if (recents.isEmpty) return const SizedBox.shrink();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isHindi
+                                ? 'हाल ही में देखे गए'
+                                : 'Recently Viewed',
+                            style: Theme.of(recentCtx)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  fontSize: 15.sp,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                          ),
+                          SizedBox(height: 8.h),
+                          SizedBox(
+                            height: 62.h,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: recents.length,
+                              separatorBuilder: (_, __) =>
+                                  SizedBox(width: 8.w),
+                              itemBuilder: (_, idx) {
+                                final tech = recents[idx];
+                                final style =
+                                    ServiceCategoryStyle.of(tech.categoryId);
+                                return InkWell(
+                                  borderRadius: BorderRadius.circular(12.r),
+                                  onTap: () {
+                                    recentCtx
+                                        .read<DirectoryProvider>()
+                                        .markViewed(tech.id);
+                                    recentCtx.router.push(
+                                      TechnicianDetailRoute(technician: tech),
+                                    );
+                                  },
+                                  child: Container(
+                                    width: 170.w,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 10.w,
+                                      vertical: 8.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(recentCtx)
+                                          .cardTheme
+                                          .color,
+                                      borderRadius: BorderRadius.circular(12.r),
+                                      boxShadow:
+                                          AppTheme.cardShadow(recentCtx),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 34.w,
+                                          height: 34.w,
+                                          decoration: BoxDecoration(
+                                            color: style.color
+                                                .withValues(alpha: 0.14),
+                                            borderRadius:
+                                                BorderRadius.circular(10.r),
+                                          ),
+                                          child: Icon(
+                                            style.icon,
+                                            color: style.color,
+                                            size: 18.sp,
+                                          ),
+                                        ),
+                                        SizedBox(width: 8.w),
+                                        Expanded(
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                tech.name,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 12.sp,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              Text(
+                                                tech.area,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 10.sp,
+                                                  color: Colors.grey.shade600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          SizedBox(height: 18.h),
+                        ],
+                      );
+                    },
+                  ),
                   OutlinedButton.icon(
                     onPressed: () {
                       context.read<DirectoryProvider>().resetFilters();

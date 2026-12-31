@@ -1,0 +1,14 @@
+---
+description: Project conventions and architecture for Rewa Technicians Flutter app
+globs:
+  - "lib/**/*.dart"
+  - "test/**/*.dart"
+  - "firestore.rules"
+alwaysApply: true
+---
+
+Follow `AGENTS.md` at the repo root. Key rules:
+- 3-layer structure: `lib/core/`, `lib/data/`, `lib/presentation/`.
+- Keep zero-login guest flow and bilingual (English/Hindi) UI strings.
+- Use `flutter_screenutil` (`.w`, `.h`, `.r`, `.sp`), `AppTheme`, `AppLogger`, `AppToast` (no `SnackBar`), and `reactive_forms` (`^17.0.1`).
+- Keep `build.yaml` builder scopes intact; run `flutter analyze` and `flutter test` after edits.

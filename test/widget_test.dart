@@ -11,6 +11,12 @@ class _FakeTechnicianRepository implements TechnicianRepository {
   _FakeTechnicianRepository(this.items);
 
   @override
+  bool get isUsingCachedFallback => false;
+
+  @override
+  DateTime? get lastSyncTime => null;
+
+  @override
   Future<List<Technician>> getTechnicians({bool forceRefresh = false}) async =>
       items;
 
@@ -96,5 +102,9 @@ void main() {
     await provider.toggleFavorite('1');
     provider.resetFilters(favoritesOnly: true);
     expect(provider.filteredTechnicians.map((e) => e.id), ['1']);
+
+    await provider.markViewed('2');
+    await provider.markViewed('1');
+    expect(provider.recentTechnicians.map((e) => e.id), ['1', '2']);
   });
 }

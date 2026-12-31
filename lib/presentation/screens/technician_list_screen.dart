@@ -51,7 +51,7 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
       body: Column(
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 8.h),
+            padding: EdgeInsets.fromLTRB(14.w, 6.h, 14.w, 8.h),
             child: ValueListenableBuilder<TextEditingValue>(
               valueListenable: _searchCtrl,
               builder: (_, value, __) => TextField(
@@ -80,7 +80,7 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
             height: 44.h,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: 12.w),
+              padding: EdgeInsets.symmetric(horizontal: 14.w),
               children: [
                 if (provider.selectedCategoryId.isNotEmpty) ...[
                   InputChip(
@@ -123,6 +123,37 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
             ),
           ),
           SizedBox(height: 8.h),
+          if (provider.isOfflineFallback)
+            Container(
+              margin: EdgeInsets.fromLTRB(14.w, 0, 14.w, 8.h),
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+              decoration: BoxDecoration(
+                color: Colors.amber.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(10.r),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.cloud_off_rounded,
+                    size: 16.sp,
+                    color: Colors.amber.shade900,
+                  ),
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: Text(
+                      isHindi
+                          ? 'ऑफ़लाइन मोड • सहेजे गए नंबर दिख रहे हैं'
+                          : 'Offline mode • Showing cached contacts',
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.amber.shade900,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Expanded(
             child: provider.isLoading
                 ? const TechnicianSkeletonList()
@@ -151,7 +182,7 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
                             onRefresh: () =>
                                 provider.loadTechnicians(forceRefresh: true),
                             child: ListView.builder(
-                              padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 16.h),
+                              padding: EdgeInsets.fromLTRB(14.w, 0, 14.w, 16.h),
                               itemCount: items.length,
                               itemBuilder: (context, index) {
                                 final tech = items[index];
@@ -159,9 +190,12 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
                                   technician: tech,
                                   isHindi: isHindi,
                                   isFavorite: provider.isFavorite(tech.id),
-                                  onTap: () => context.router.push(
-                                    TechnicianDetailRoute(technician: tech),
-                                  ),
+                                  onTap: () {
+                                    provider.markViewed(tech.id);
+                                    context.router.push(
+                                      TechnicianDetailRoute(technician: tech),
+                                    );
+                                  },
                                   onToggleFavorite: () =>
                                       provider.toggleFavorite(tech.id),
                                   onCall: () =>
