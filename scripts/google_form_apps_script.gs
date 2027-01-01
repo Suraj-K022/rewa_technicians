@@ -24,6 +24,67 @@
 
 const FIREBASE_PROJECT_ID = 'rewa-technicians';
 
+/**
+ * Run this function ONCE from the Apps Script editor to auto-create all 7 form questions!
+ */
+function setupForm() {
+  const form = FormApp.getActiveForm();
+  form.setTitle('Rewa Technicians — Free Registration (रीवा मिस्त्री पंजीकरण)');
+  form.setDescription(
+    'Register your service for free in the Rewa Technicians directory. Verified numbers go live within 24 hours.'
+  );
+
+  form.addTextItem().setTitle('Full Name / पूरा नाम').setRequired(true);
+
+  const phoneItem = form.addTextItem().setTitle('Mobile / WhatsApp Number (10 digits)').setRequired(true);
+  phoneItem.setValidation(
+    FormApp.createTextValidation()
+      .requireTextMatchesPattern('^[6-9]\\d{9}$')
+      .setHelpText('Enter a valid 10-digit Indian mobile number')
+      .build()
+  );
+
+  form
+    .addListItem()
+    .setTitle('Service Category / काम की श्रेणी')
+    .setChoiceValues([
+      'Electrician',
+      'Plumber',
+      'AC & Cooler',
+      'Carpenter',
+      'Tractor & Auto Mechanic',
+      'Water Tanker',
+    ])
+    .setRequired(true);
+
+  form
+    .addListItem()
+    .setTitle('Area in Rewa / क्षेत्र')
+    .setChoiceValues([
+      'Sirmaur Chauraha',
+      'Civil Lines',
+      'University Road',
+      'Narendra Nagar',
+      'Ratahara',
+      'Boda Bag',
+      'Padra',
+      'Chorhat / Gurh Road',
+      'Huzur Rural',
+    ])
+    .setRequired(true);
+
+  form.addTextItem().setTitle('Experience (Years) / अनुभव');
+  form.addParagraphTextItem().setTitle('Work Details (Optional) / विशेष जानकारी');
+
+  form
+    .addCheckboxItem()
+    .setTitle('Consent / सहमति')
+    .setChoiceValues([
+      'I agree to display my name and phone number publicly in Rewa Technicians.',
+    ])
+    .setRequired(true);
+}
+
 const CATEGORY_MAP = {
   'electrician': 'electrician',
   'plumber': 'plumber',
