@@ -40,6 +40,26 @@ class ServiceCategoryStyle {
           icon: Icons.water_drop_outlined,
           color: Color(0xFF2563EB),
         );
+      case 'painter':
+        return const ServiceCategoryStyle(
+          icon: Icons.format_paint_rounded,
+          color: Color(0xFFDB2777),
+        );
+      case 'mason':
+        return const ServiceCategoryStyle(
+          icon: Icons.foundation_rounded,
+          color: Color(0xFFB45309),
+        );
+      case 'ro_purifier':
+        return const ServiceCategoryStyle(
+          icon: Icons.water_rounded,
+          color: Color(0xFF0D9488),
+        );
+      case 'appliance_repair':
+        return const ServiceCategoryStyle(
+          icon: Icons.kitchen_rounded,
+          color: Color(0xFF4F46E5),
+        );
       default:
         return const ServiceCategoryStyle(
           icon: Icons.handyman_outlined,

@@ -2,20 +2,9 @@
  * Google Form -> Firestore `submissions` Onboarding Script
  *
  * Setup:
- * 1. Create a Google Form with these questions:
- *    - Full Name (Short answer, required)
- *    - Mobile Number (Short answer, required, 10-digit number)
- *    - Service Category (Multiple choice / Dropdown, required):
- *        Electrician | Plumber | AC & Cooler | Carpenter | Tractor & Auto Mechanic | Water Tanker
- *    - Area in Rewa (Dropdown, required):
- *        Sirmaur Chauraha | Civil Lines | University Road | Narendra Nagar | Ratahara | Boda Bag | Padra | Chorhat / Gurh Road | Huzur Rural
- *    - Experience Years (Short answer, optional)
- *    - Work Details (Paragraph, optional)
- *    - Consent (Checkboxes, required):
- *        "I agree to display my name and phone number publicly in Rewa Technicians."
- *
- * 2. In the Google Form, click (More / 3 dots) -> Apps Script.
- * 3. Paste this entire file and save.
+ * 1. In your Google Form, click (More / 3 dots) -> Apps Script.
+ * 2. Paste this entire file and save.
+ * 3. Select `setupForm` in the top toolbar and click Run (once) to create/update all questions.
  * 4. Click Triggers (clock icon on left) -> Add Trigger:
  *    - Function: onFormSubmit
  *    - Event source: From form
@@ -24,8 +13,51 @@
 
 const FIREBASE_PROJECT_ID = 'rewa-technicians';
 
+const REWA_AREAS = [
+  'Sirmaur Chauraha',
+  'Civil Lines',
+  'University Road',
+  'Narendra Nagar',
+  'Nehru Nagar',
+  'Vindhya Nagar',
+  'Sanjay Nagar',
+  'Shanti Nagar',
+  'Adarsh Nagar',
+  'Boda Bag',
+  'Ratahara',
+  'Padra',
+  'Bichhiya / Housing Board',
+  'Kuthulia',
+  'Fort Road / Purana Rewa',
+  'Transport Nagar',
+  'Chorhat / Gurh Road',
+  'Huzur Rural',
+  'Gurh',
+  'Mangawan',
+  'Sirmour',
+  'Semaria',
+  'Teonthar',
+  'Raipur Karchuliyan',
+  'Jawa',
+];
+
+const CATEGORY_MAP = {
+  'electrician': 'electrician',
+  'plumber': 'plumber',
+  'ac & cooler': 'ac_cooler',
+  'carpenter': 'carpenter',
+  'tractor & auto mechanic': 'mechanic',
+  'mechanic': 'mechanic',
+  'water tanker': 'water_tanker',
+  'painter': 'painter',
+  'mason & construction': 'mason',
+  'mason': 'mason',
+  'ro & water purifier': 'ro_purifier',
+  'fridge & appliance': 'appliance_repair',
+};
+
 /**
- * Run this function ONCE from the Apps Script editor to auto-create all 7 form questions!
+ * Run this function ONCE from the Apps Script editor to auto-create all form questions!
  */
 function setupForm() {
   const form = FormApp.getActiveForm();
@@ -36,7 +68,10 @@ function setupForm() {
 
   form.addTextItem().setTitle('Full Name / पूरा नाम').setRequired(true);
 
-  const phoneItem = form.addTextItem().setTitle('Mobile / WhatsApp Number (10 digits)').setRequired(true);
+  const phoneItem = form
+    .addTextItem()
+    .setTitle('Mobile / WhatsApp Number (10 digits)')
+    .setRequired(true);
   phoneItem.setValidation(
     FormApp.createTextValidation()
       .requireTextMatchesPattern('^[6-9]\\d{9}$')
@@ -54,24 +89,23 @@ function setupForm() {
       'Carpenter',
       'Tractor & Auto Mechanic',
       'Water Tanker',
+      'Painter',
+      'Mason & Construction',
+      'RO & Water Purifier',
+      'Fridge & Appliance',
     ])
     .setRequired(true);
 
   form
     .addListItem()
-    .setTitle('Area in Rewa / क्षेत्र')
-    .setChoiceValues([
-      'Sirmaur Chauraha',
-      'Civil Lines',
-      'University Road',
-      'Narendra Nagar',
-      'Ratahara',
-      'Boda Bag',
-      'Padra',
-      'Chorhat / Gurh Road',
-      'Huzur Rural',
-    ])
+    .setTitle('Primary Area in Rewa / मुख्य क्षेत्र')
+    .setChoiceValues(REWA_AREAS)
     .setRequired(true);
+
+  form
+    .addCheckboxItem()
+    .setTitle('Additional Service Areas (Optional) / अन्य क्षेत्र')
+    .setChoiceValues(['All Rewa', ...REWA_AREAS]);
 
   form.addTextItem().setTitle('Experience (Years) / अनुभव');
   form.addParagraphTextItem().setTitle('Work Details (Optional) / विशेष जानकारी');
@@ -85,16 +119,6 @@ function setupForm() {
     .setRequired(true);
 }
 
-const CATEGORY_MAP = {
-  'electrician': 'electrician',
-  'plumber': 'plumber',
-  'ac & cooler': 'ac_cooler',
-  'carpenter': 'carpenter',
-  'tractor & auto mechanic': 'mechanic',
-  'mechanic': 'mechanic',
-  'water tanker': 'water_tanker',
-};
-
 function onFormSubmit(e) {
   if (!e || !e.response) return;
 
@@ -103,6 +127,7 @@ function onFormSubmit(e) {
   let phone = '';
   let categoryRaw = '';
   let area = 'Sirmaur Chauraha';
+  let serviceAreas = [];
   let experienceYears = 0;
   let note = '';
   let consentGiven = false;
@@ -117,6 +142,8 @@ function onFormSubmit(e) {
       phone = String(val || '').replace(/\D/g, '').slice(-10);
     } else if (title.includes('category') || title.includes('service')) {
       categoryRaw = String(val || '').trim().toLowerCase();
+    } else if (title.includes('additional')) {
+      serviceAreas = Array.isArray(val) ? val.map((a) => String(a).trim()).filter(Boolean) : [];
     } else if (title.includes('area') || title.includes('locality')) {
       area = String(val || '').trim() || 'Sirmaur Chauraha';
     } else if (title.includes('experience')) {
@@ -146,6 +173,11 @@ function onFormSubmit(e) {
       phone: { stringValue: phone },
       categoryId: { stringValue: categoryId },
       area: { stringValue: area },
+      serviceAreas: {
+        arrayValue: {
+          values: serviceAreas.map((a) => ({ stringValue: a })),
+        },
+      },
       experienceYears: { integerValue: String(experienceYears) },
       note: { stringValue: note },
       consentGiven: { booleanValue: true },

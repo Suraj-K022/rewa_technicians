@@ -25,6 +25,7 @@ mixin _$Technician {
   String get phone => throw _privateConstructorUsedError;
   String get categoryId => throw _privateConstructorUsedError;
   String get area => throw _privateConstructorUsedError;
+  List<String> get serviceAreas => throw _privateConstructorUsedError;
   int get experienceYears => throw _privateConstructorUsedError;
   String get note => throw _privateConstructorUsedError;
   List<String> get searchKeywords => throw _privateConstructorUsedError;
@@ -53,6 +54,7 @@ abstract class $TechnicianCopyWith<$Res> {
       String phone,
       String categoryId,
       String area,
+      List<String> serviceAreas,
       int experienceYears,
       String note,
       List<String> searchKeywords,
@@ -80,6 +82,7 @@ class _$TechnicianCopyWithImpl<$Res, $Val extends Technician>
     Object? phone = null,
     Object? categoryId = null,
     Object? area = null,
+    Object? serviceAreas = null,
     Object? experienceYears = null,
     Object? note = null,
     Object? searchKeywords = null,
@@ -107,6 +110,10 @@ class _$TechnicianCopyWithImpl<$Res, $Val extends Technician>
           ? _value.area
           : area // ignore: cast_nullable_to_non_nullable
               as String,
+      serviceAreas: null == serviceAreas
+          ? _value.serviceAreas
+          : serviceAreas // ignore: cast_nullable_to_non_nullable
+              as List<String>,
       experienceYears: null == experienceYears
           ? _value.experienceYears
           : experienceYears // ignore: cast_nullable_to_non_nullable
@@ -145,6 +152,7 @@ abstract class _$$TechnicianImplCopyWith<$Res>
       String phone,
       String categoryId,
       String area,
+      List<String> serviceAreas,
       int experienceYears,
       String note,
       List<String> searchKeywords,
@@ -170,6 +178,7 @@ class __$$TechnicianImplCopyWithImpl<$Res>
     Object? phone = null,
     Object? categoryId = null,
     Object? area = null,
+    Object? serviceAreas = null,
     Object? experienceYears = null,
     Object? note = null,
     Object? searchKeywords = null,
@@ -197,6 +206,10 @@ class __$$TechnicianImplCopyWithImpl<$Res>
           ? _value.area
           : area // ignore: cast_nullable_to_non_nullable
               as String,
+      serviceAreas: null == serviceAreas
+          ? _value._serviceAreas
+          : serviceAreas // ignore: cast_nullable_to_non_nullable
+              as List<String>,
       experienceYears: null == experienceYears
           ? _value.experienceYears
           : experienceYears // ignore: cast_nullable_to_non_nullable
@@ -230,12 +243,14 @@ class _$TechnicianImpl implements _Technician {
       required this.phone,
       required this.categoryId,
       required this.area,
+      final List<String> serviceAreas = const <String>[],
       this.experienceYears = 0,
       this.note = '',
       final List<String> searchKeywords = const <String>[],
       this.isVerified = true,
       this.isActive = true})
-      : _searchKeywords = searchKeywords;
+      : _serviceAreas = serviceAreas,
+        _searchKeywords = searchKeywords;
 
   factory _$TechnicianImpl.fromJson(Map<String, dynamic> json) =>
       _$$TechnicianImplFromJson(json);
@@ -250,6 +265,15 @@ class _$TechnicianImpl implements _Technician {
   final String categoryId;
   @override
   final String area;
+  final List<String> _serviceAreas;
+  @override
+  @JsonKey()
+  List<String> get serviceAreas {
+    if (_serviceAreas is EqualUnmodifiableListView) return _serviceAreas;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_serviceAreas);
+  }
+
   @override
   @JsonKey()
   final int experienceYears;
@@ -274,7 +298,7 @@ class _$TechnicianImpl implements _Technician {
 
   @override
   String toString() {
-    return 'Technician(id: $id, name: $name, phone: $phone, categoryId: $categoryId, area: $area, experienceYears: $experienceYears, note: $note, searchKeywords: $searchKeywords, isVerified: $isVerified, isActive: $isActive)';
+    return 'Technician(id: $id, name: $name, phone: $phone, categoryId: $categoryId, area: $area, serviceAreas: $serviceAreas, experienceYears: $experienceYears, note: $note, searchKeywords: $searchKeywords, isVerified: $isVerified, isActive: $isActive)';
   }
 
   @override
@@ -288,6 +312,8 @@ class _$TechnicianImpl implements _Technician {
             (identical(other.categoryId, categoryId) ||
                 other.categoryId == categoryId) &&
             (identical(other.area, area) || other.area == area) &&
+            const DeepCollectionEquality()
+                .equals(other._serviceAreas, _serviceAreas) &&
             (identical(other.experienceYears, experienceYears) ||
                 other.experienceYears == experienceYears) &&
             (identical(other.note, note) || other.note == note) &&
@@ -308,6 +334,7 @@ class _$TechnicianImpl implements _Technician {
       phone,
       categoryId,
       area,
+      const DeepCollectionEquality().hash(_serviceAreas),
       experienceYears,
       note,
       const DeepCollectionEquality().hash(_searchKeywords),
@@ -337,6 +364,7 @@ abstract class _Technician implements Technician {
       required final String phone,
       required final String categoryId,
       required final String area,
+      final List<String> serviceAreas,
       final int experienceYears,
       final String note,
       final List<String> searchKeywords,
@@ -356,6 +384,8 @@ abstract class _Technician implements Technician {
   String get categoryId;
   @override
   String get area;
+  @override
+  List<String> get serviceAreas;
   @override
   int get experienceYears;
   @override

@@ -11,6 +11,7 @@ class Technician with _$Technician {
     required String phone,
     required String categoryId,
     required String area,
+    @Default(<String>[]) List<String> serviceAreas,
     @Default(0) int experienceYears,
     @Default('') String note,
     @Default(<String>[]) List<String> searchKeywords,

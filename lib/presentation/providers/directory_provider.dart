@@ -58,12 +58,19 @@ class DirectoryProvider extends ChangeNotifier {
 
   bool isFavorite(String techId) => _favoriteIds.contains(techId);
 
+  bool _matchesSelectedLocality(Technician tech) {
+    if (_selectedLocality == 'All Rewa') return true;
+    final target = _selectedLocality.toLowerCase();
+    if (tech.area.toLowerCase() == target) return true;
+    return tech.serviceAreas.any(
+      (a) => a.toLowerCase() == target || a.toLowerCase() == 'all rewa',
+    );
+  }
+
   int countForCategory(String categoryId) {
-    return _allTechnicians.where((tech) {
-      final matchesLocality = _selectedLocality == 'All Rewa' ||
-          tech.area.toLowerCase() == _selectedLocality.toLowerCase();
-      return matchesLocality && tech.categoryId == categoryId;
-    }).length;
+    return _allTechnicians
+        .where((tech) => _matchesSelectedLocality(tech) && tech.categoryId == categoryId)
+        .length;
   }
 
   List<Technician> get filteredTechnicians {
@@ -71,8 +78,7 @@ class DirectoryProvider extends ChangeNotifier {
       if (_favoritesOnly && !_favoriteIds.contains(tech.id)) return false;
       if (_verifiedOnly && !tech.isVerified) return false;
 
-      final matchesLocality = _selectedLocality == 'All Rewa' ||
-          tech.area.toLowerCase() == _selectedLocality.toLowerCase();
+      final matchesLocality = _matchesSelectedLocality(tech);
       final matchesCategory = _selectedCategoryId.isEmpty ||
           tech.categoryId == _selectedCategoryId;
 
@@ -80,6 +86,7 @@ class DirectoryProvider extends ChangeNotifier {
       final matchesQuery = q.isEmpty ||
           tech.name.toLowerCase().contains(q) ||
           tech.area.toLowerCase().contains(q) ||
+          tech.serviceAreas.any((a) => a.toLowerCase().contains(q)) ||
           tech.note.toLowerCase().contains(q) ||
           tech.searchKeywords.any((kw) => kw.toLowerCase().contains(q));
 

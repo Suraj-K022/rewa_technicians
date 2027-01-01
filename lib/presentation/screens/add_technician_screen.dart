@@ -22,6 +22,7 @@ class AddTechnicianScreen extends StatefulWidget {
 
 class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
   late final FormGroup _form;
+  final Set<String> _extraAreas = {};
   bool _submitting = false;
 
   @override
@@ -90,6 +91,7 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
         phone: phone,
         categoryId: categoryId,
         area: area,
+        serviceAreas: _extraAreas.where((a) => a != area).toList(),
         experienceYears: int.tryParse(expRaw) ?? 0,
         note: note,
         consentGiven: true,
@@ -222,6 +224,38 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
                   .where((a) => a != 'All Rewa')
                   .map((a) => DropdownMenuItem(value: a, child: Text(a)))
                   .toList(),
+            ),
+            SizedBox(height: 12.h),
+            Text(
+              isHindi
+                  ? 'अतिरिक्त सेवा क्षेत्र (वैकल्पिक)'
+                  : 'Additional Service Areas (Optional)',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            SizedBox(height: 6.h),
+            Wrap(
+              spacing: 6.w,
+              runSpacing: 4.h,
+              children: RewaData.localities
+                  .where((a) => a != 'All Rewa')
+                  .map((area) {
+                final selected = _extraAreas.contains(area);
+                return FilterChip(
+                  label: Text(area, style: TextStyle(fontSize: 12.sp)),
+                  selected: selected,
+                  onSelected: (val) {
+                    setState(() {
+                      if (val) {
+                        _extraAreas.add(area);
+                      } else {
+                        _extraAreas.remove(area);
+                      }
+                    });
+                  },
+                );
+              }).toList(),
             ),
             const SizedBox(height: 12),
             ReactiveTextField<String>(

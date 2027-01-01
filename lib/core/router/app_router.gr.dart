@@ -112,3 +112,4 @@ class TechnicianListRoute extends PageRouteInfo<void> {
     },
   );
 }
+

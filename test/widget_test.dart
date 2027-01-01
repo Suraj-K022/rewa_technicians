@@ -37,6 +37,7 @@ void main() {
   test('RewaData returns bilingual category labels', () {
     expect(RewaData.categoryLabel('electrician', false), 'Electrician');
     expect(RewaData.categoryLabel('electrician', true), 'इलेक्ट्रीशियन');
+    expect(RewaData.categoryLabel('ro_purifier', true), 'आरओ रिपेयर');
     expect(RewaData.categoryLabel('unknown', false), 'unknown');
   });
 
@@ -78,6 +79,7 @@ void main() {
         phone: '9876543211',
         categoryId: 'plumber',
         area: 'Sirmaur Chauraha',
+        serviceAreas: ['Nehru Nagar', 'Boda Bag'],
         searchKeywords: ['नल', 'plumber'],
         isVerified: false,
       ),
@@ -92,6 +94,10 @@ void main() {
     provider.setLocality('Civil Lines');
     expect(provider.filteredTechnicians.map((e) => e.id), ['1']);
     expect(provider.countForCategory('plumber'), 0);
+
+    provider.setLocality('Nehru Nagar');
+    expect(provider.filteredTechnicians.map((e) => e.id), ['2']);
+    expect(provider.countForCategory('plumber'), 1);
 
     provider.setLocality('All Rewa');
     provider.toggleVerifiedOnly();

@@ -275,7 +275,9 @@ class TechnicianDetailScreen extends StatelessWidget {
                             InfoRowTile(
                               icon: Icons.location_on_outlined,
                               label: isHindi ? 'क्षेत्र' : 'Area',
-                              value: technician.area,
+                              value: technician.serviceAreas.isEmpty
+                                  ? technician.area
+                                  : '${technician.area} (+ ${technician.serviceAreas.join(', ')})',
                             ),
                             Divider(height: 8.h),
                             InfoRowTile(

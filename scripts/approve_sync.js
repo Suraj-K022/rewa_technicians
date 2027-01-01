@@ -29,6 +29,10 @@ const CATEGORY_LABELS = {
   carpenter: 'Carpenters',
   mechanic: 'Mechanics',
   water_tanker: 'Water Tanker Services',
+  painter: 'Painters',
+  mason: 'Masons & Construction',
+  ro_purifier: 'RO & Water Purifier Technicians',
+  appliance_repair: 'Fridge & Appliance Technicians',
 };
 
 async function syncApprovedSubmissions() {
@@ -49,6 +53,9 @@ async function syncApprovedSubmissions() {
     const data = doc.data();
     const name = String(data.name || '').trim();
     const area = String(data.area || '').trim();
+    const serviceAreas = Array.isArray(data.serviceAreas)
+      ? data.serviceAreas.map((a) => String(a || '').trim()).filter(Boolean)
+      : [];
     const categoryId = String(data.categoryId || '').trim();
     const fcmToken = String(data.fcmToken || '').trim();
 
@@ -57,6 +64,7 @@ async function syncApprovedSubmissions() {
         [
           ...name.toLowerCase().split(/\s+/),
           ...area.toLowerCase().split(/\s+/),
+          ...serviceAreas.flatMap((a) => a.toLowerCase().split(/\s+/)),
           categoryId.toLowerCase(),
         ].filter(Boolean)
       )
@@ -68,6 +76,7 @@ async function syncApprovedSubmissions() {
         phone: String(data.phone || '').trim(),
         categoryId,
         area,
+        serviceAreas,
         experienceYears: Number(data.experienceYears) || 0,
         note: String(data.note || '').trim(),
         searchKeywords: keywords,
