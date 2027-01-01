@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Ramesh Sharma",
+    "phone": "9876543210",
+    "categoryId": "electrician",
+    "area": "Civil Lines",
+    "experienceYears": 8,
+    "note": "House wiring, inverter & MCB repair",
+    "searchKeywords": ["बिजली", "इलेक्ट्रीशियन", "inverter"],
+    "isVerified": true
+  },
+  {
+    "name": "Suresh Kushwaha",
+    "phone": "9876543211",
+    "categoryId": "plumber",
+    "area": "Sirmaur Chauraha",
+    "experienceYears": 6,
+    "note": "Pipe fitting, motor & tank repair",
+    "searchKeywords": ["नल", "प्लंबर", "motor"],
+    "isVerified": true
+  }
+]
