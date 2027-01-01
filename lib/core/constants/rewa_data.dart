@@ -1,6 +1,6 @@
 class RewaData {
   // Replace with your admin WhatsApp number (with 91 country code, no +)
-  static const String adminWhatsApp = '919876543210';
+  static const String adminWhatsApp = '919109895293';
   static const String privacyPolicyUrl =
       'https://suraj-k022.github.io/rewa_technicians/privacy_policy.html';
   static const String termsUrl =
