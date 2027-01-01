@@ -23,3 +23,17 @@ Token-efficient project map and engineering rules for AI coding agents.
 - Always verify changes with:
   `flutter analyze`
   `flutter test`
+
+## Cross-Surface Sync Checklist (Keep App, Form, Scripts & Web in Sync)
+- **When adding/changing Rewa Localities**:
+  1. `lib/core/constants/rewa_data.dart` (`RewaData.localities`)
+  2. `scripts/google_form_apps_script.gs` (`setupForm()` area dropdown — remind user to update the live Google Form dropdown)
+- **When adding/changing Service Categories**:
+  1. `lib/core/constants/rewa_data.dart` (`RewaData.categories` with `id`, `en`, `hi`)
+  2. `lib/presentation/widgets/service_category_card.dart` (`ServiceCategoryStyle.of`)
+  3. `scripts/approve_sync.js` (`CATEGORY_LABELS`) & `scripts/import_technicians.js` (`VALID_CATEGORIES`)
+  4. `scripts/google_form_apps_script.gs` (`CATEGORY_MAP` & `setupForm()` choices — remind user to update the live Google Form)
+  5. `docs/index.html` (service pills) & `README.md`
+- **When updating Version / Legal / Contact Info**:
+  1. `pubspec.yaml` (`version`) & `lib/core/constants/rewa_data.dart` (`appVersion`, `adminWhatsApp`, `privacyPolicyUrl`, `termsUrl`)
+  2. `docs/index.html`, `docs/privacy_policy.html`, `docs/terms_and_conditions.html`

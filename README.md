@@ -2,6 +2,13 @@
 
 Offline-first, bilingual (**English & हिंदी**) Flutter Android application for discovering and contacting verified local technicians in **Rewa, Madhya Pradesh** — Electricians, Plumbers, AC & Cooler Mechanics, Carpenters, Tractor & Auto Mechanics, and Water Tankers.
 
+## Live Links & Sharing
+- **App Landing Page (Share in WhatsApp / Ads)**: https://suraj-k022.github.io/rewa_technicians/
+- **Technician Registration Form (Google Form)**: https://docs.google.com/forms/d/e/1FAIpQLSeBg67C3jZm5cutIYEHXX17196gVfAmf0YpHSkMes26WjPP-g/viewform
+- **Latest Release (APK & AAB)**: https://github.com/Suraj-K022/rewa_technicians/releases/latest
+- **Privacy Policy**: https://suraj-k022.github.io/rewa_technicians/privacy_policy.html
+- **Terms & Conditions**: https://suraj-k022.github.io/rewa_technicians/terms_and_conditions.html
+
 ---
 
 ## Features Implemented
