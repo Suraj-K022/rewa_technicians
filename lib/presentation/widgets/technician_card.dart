@@ -111,7 +111,7 @@ class TechnicianCard extends StatelessWidget {
                                   technician.area,
                                   isHindi,
                                 ),
-                                color: Colors.indigo,
+                                color: Theme.of(context).colorScheme.primary,
                               ),
                               _TagPill(
                                 label: expLabel,
@@ -128,7 +128,9 @@ class TechnicianCard extends StatelessWidget {
                         isFavorite
                             ? Icons.favorite_rounded
                             : Icons.favorite_border_rounded,
-                        color: isFavorite ? Colors.red : Colors.grey.shade500,
+                        color: isFavorite
+                            ? Colors.red
+                            : Theme.of(context).colorScheme.onSurfaceVariant,
                         size: 22.sp,
                       ),
                       onPressed: onToggleFavorite,

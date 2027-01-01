@@ -26,10 +26,17 @@ class EmptyStateView extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(16.w),
               decoration: BoxDecoration(
-                color: Colors.indigo.withValues(alpha: 0.08),
+                color: Theme.of(context)
+                    .colorScheme
+                    .primary
+                    .withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 36.sp, color: Colors.indigo),
+              child: Icon(
+                icon,
+                size: 36.sp,
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
             SizedBox(height: 16.h),
             Text(
@@ -37,7 +44,7 @@ class EmptyStateView extends StatelessWidget {
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     fontSize: 15.sp,
-                    color: Colors.grey.shade700,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
             ),
             if (actionLabel != null && onAction != null) ...[

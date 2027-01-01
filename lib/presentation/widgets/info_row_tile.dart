@@ -23,10 +23,15 @@ class InfoRowTile extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(8.w),
             decoration: BoxDecoration(
-              color: Colors.indigo.withValues(alpha: 0.08),
+              color:
+                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8.r),
             ),
-            child: Icon(icon, size: 18.sp, color: Colors.indigo),
+            child: Icon(
+              icon,
+              size: 18.sp,
+              color: Theme.of(context).colorScheme.primary,
+            ),
           ),
           SizedBox(width: 12.w),
           Expanded(
@@ -37,7 +42,7 @@ class InfoRowTile extends StatelessWidget {
                   label,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                         fontSize: 12.sp,
-                        color: Colors.grey.shade600,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                 ),
                 SizedBox(height: 2.h),

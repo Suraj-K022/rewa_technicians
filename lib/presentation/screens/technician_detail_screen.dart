@@ -208,7 +208,9 @@ class TechnicianDetailScreen extends StatelessWidget {
                                             .bodyMedium
                                             ?.copyWith(
                                               fontSize: 14.sp,
-                                              color: Colors.grey.shade700,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
                                             ),
                                       ),
                                       SizedBox(width: 4.w),
@@ -232,7 +234,9 @@ class TechnicianDetailScreen extends StatelessWidget {
                                           child: Icon(
                                             Icons.copy_rounded,
                                             size: 16.sp,
-                                            color: Colors.indigo,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .primary,
                                           ),
                                         ),
                                       ),
