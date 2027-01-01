@@ -49,7 +49,9 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
               : 'Technicians (${items.length})',
         ),
       ),
-      body: Column(
+      body: SafeArea(
+        top: false,
+        child: Column(
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(14.w, 6.h, 14.w, 8.h),
@@ -223,6 +225,7 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
                           ),
           ),
         ],
+      ),
       ),
     );
   }

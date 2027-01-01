@@ -123,7 +123,9 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
       appBar: AppBar(
         title: Text(isHindi ? 'अपना काम जोड़ें' : 'List Your Service'),
       ),
-      body: ReactiveForm(
+      body: SafeArea(
+        top: false,
+        child: ReactiveForm(
         formGroup: _form,
         child: ListView(
           padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 20.h),
@@ -269,6 +271,7 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

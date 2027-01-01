@@ -7,6 +7,9 @@ class RewaData {
       'https://suraj-k022.github.io/rewa_technicians/terms_and_conditions.html';
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.rewa.technicians';
+  static const String releasesUrl =
+      'https://github.com/Suraj-K022/rewa_technicians/releases/latest';
+  static const String appVersion = '1.0.2';
 
   static const List<Map<String, String>> categories = [
     {'id': 'electrician', 'en': 'Electrician', 'hi': 'इलेक्ट्रीशियन'},

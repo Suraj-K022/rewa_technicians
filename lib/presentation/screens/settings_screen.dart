@@ -47,7 +47,9 @@ class SettingsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(isHindi ? 'सेटिंग्स' : 'Settings')),
-      body: ListView(
+      body: SafeArea(
+        top: false,
+        child: ListView(
         padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 20.h),
         children: [
           Card(
@@ -133,10 +135,28 @@ class SettingsScreen extends StatelessWidget {
                     mode: LaunchMode.externalApplication,
                   ),
                 ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.system_update_outlined),
+                  title: Text(
+                    isHindi ? 'अपडेट जांचें' : 'Check for Updates',
+                  ),
+                  subtitle: Text(
+                    isHindi
+                        ? 'वर्तमान संस्करण: v${RewaData.appVersion}'
+                        : 'Current version: v${RewaData.appVersion}',
+                  ),
+                  trailing: const Icon(Icons.open_in_new, size: 18),
+                  onTap: () => launchUrl(
+                    Uri.parse(RewaData.releasesUrl),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
               ],
             ),
           ),
         ],
+      ),
       ),
     );
   }
