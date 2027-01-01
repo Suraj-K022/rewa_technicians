@@ -32,6 +32,10 @@ const VALID_CATEGORIES = new Set([
   'carpenter',
   'mechanic',
   'water_tanker',
+  'painter',
+  'mason',
+  'ro_purifier',
+  'appliance_repair',
 ]);
 
 async function importTechnicians() {
@@ -53,6 +57,9 @@ async function importTechnicians() {
     const phone = String(item.phone || '').replace(/\D/g, '');
     const categoryId = String(item.categoryId || '').trim();
     const area = String(item.area || '').trim();
+    const serviceAreas = Array.isArray(item.serviceAreas)
+      ? item.serviceAreas.map((a) => String(a || '').trim()).filter(Boolean)
+      : [];
 
     if (
       name.length < 2 ||
@@ -74,6 +81,7 @@ async function importTechnicians() {
         [
           ...name.toLowerCase().split(/\s+/),
           ...area.toLowerCase().split(/\s+/),
+          ...serviceAreas.flatMap((a) => a.toLowerCase().split(/\s+/)),
           categoryId.toLowerCase(),
           ...extraKeywords,
         ].filter(Boolean)
@@ -88,6 +96,7 @@ async function importTechnicians() {
         phone,
         categoryId,
         area,
+        serviceAreas,
         experienceYears: Number(item.experienceYears) || 0,
         note: String(item.note || '').trim(),
         searchKeywords,

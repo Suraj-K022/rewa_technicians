@@ -24,6 +24,7 @@ mixin _$TechnicianSubmission {
   String get phone => throw _privateConstructorUsedError;
   String get categoryId => throw _privateConstructorUsedError;
   String get area => throw _privateConstructorUsedError;
+  List<String> get serviceAreas => throw _privateConstructorUsedError;
   int get experienceYears => throw _privateConstructorUsedError;
   String get note => throw _privateConstructorUsedError;
   bool get consentGiven => throw _privateConstructorUsedError;
@@ -51,6 +52,7 @@ abstract class $TechnicianSubmissionCopyWith<$Res> {
       String phone,
       String categoryId,
       String area,
+      List<String> serviceAreas,
       int experienceYears,
       String note,
       bool consentGiven,
@@ -78,6 +80,7 @@ class _$TechnicianSubmissionCopyWithImpl<$Res,
     Object? phone = null,
     Object? categoryId = null,
     Object? area = null,
+    Object? serviceAreas = null,
     Object? experienceYears = null,
     Object? note = null,
     Object? consentGiven = null,
@@ -101,6 +104,10 @@ class _$TechnicianSubmissionCopyWithImpl<$Res,
           ? _value.area
           : area // ignore: cast_nullable_to_non_nullable
               as String,
+      serviceAreas: null == serviceAreas
+          ? _value.serviceAreas
+          : serviceAreas // ignore: cast_nullable_to_non_nullable
+              as List<String>,
       experienceYears: null == experienceYears
           ? _value.experienceYears
           : experienceYears // ignore: cast_nullable_to_non_nullable
@@ -138,6 +145,7 @@ abstract class _$$TechnicianSubmissionImplCopyWith<$Res>
       String phone,
       String categoryId,
       String area,
+      List<String> serviceAreas,
       int experienceYears,
       String note,
       bool consentGiven,
@@ -162,6 +170,7 @@ class __$$TechnicianSubmissionImplCopyWithImpl<$Res>
     Object? phone = null,
     Object? categoryId = null,
     Object? area = null,
+    Object? serviceAreas = null,
     Object? experienceYears = null,
     Object? note = null,
     Object? consentGiven = null,
@@ -185,6 +194,10 @@ class __$$TechnicianSubmissionImplCopyWithImpl<$Res>
           ? _value.area
           : area // ignore: cast_nullable_to_non_nullable
               as String,
+      serviceAreas: null == serviceAreas
+          ? _value._serviceAreas
+          : serviceAreas // ignore: cast_nullable_to_non_nullable
+              as List<String>,
       experienceYears: null == experienceYears
           ? _value.experienceYears
           : experienceYears // ignore: cast_nullable_to_non_nullable
@@ -217,11 +230,13 @@ class _$TechnicianSubmissionImpl implements _TechnicianSubmission {
       required this.phone,
       required this.categoryId,
       required this.area,
+      final List<String> serviceAreas = const <String>[],
       this.experienceYears = 0,
       this.note = '',
       required this.consentGiven,
       this.status = 'pending',
-      required this.submittedAt});
+      required this.submittedAt})
+      : _serviceAreas = serviceAreas;
 
   factory _$TechnicianSubmissionImpl.fromJson(Map<String, dynamic> json) =>
       _$$TechnicianSubmissionImplFromJson(json);
@@ -234,6 +249,15 @@ class _$TechnicianSubmissionImpl implements _TechnicianSubmission {
   final String categoryId;
   @override
   final String area;
+  final List<String> _serviceAreas;
+  @override
+  @JsonKey()
+  List<String> get serviceAreas {
+    if (_serviceAreas is EqualUnmodifiableListView) return _serviceAreas;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_serviceAreas);
+  }
+
   @override
   @JsonKey()
   final int experienceYears;
@@ -250,7 +274,7 @@ class _$TechnicianSubmissionImpl implements _TechnicianSubmission {
 
   @override
   String toString() {
-    return 'TechnicianSubmission(name: $name, phone: $phone, categoryId: $categoryId, area: $area, experienceYears: $experienceYears, note: $note, consentGiven: $consentGiven, status: $status, submittedAt: $submittedAt)';
+    return 'TechnicianSubmission(name: $name, phone: $phone, categoryId: $categoryId, area: $area, serviceAreas: $serviceAreas, experienceYears: $experienceYears, note: $note, consentGiven: $consentGiven, status: $status, submittedAt: $submittedAt)';
   }
 
   @override
@@ -263,6 +287,8 @@ class _$TechnicianSubmissionImpl implements _TechnicianSubmission {
             (identical(other.categoryId, categoryId) ||
                 other.categoryId == categoryId) &&
             (identical(other.area, area) || other.area == area) &&
+            const DeepCollectionEquality()
+                .equals(other._serviceAreas, _serviceAreas) &&
             (identical(other.experienceYears, experienceYears) ||
                 other.experienceYears == experienceYears) &&
             (identical(other.note, note) || other.note == note) &&
@@ -275,8 +301,18 @@ class _$TechnicianSubmissionImpl implements _TechnicianSubmission {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, name, phone, categoryId, area,
-      experienceYears, note, consentGiven, status, submittedAt);
+  int get hashCode => Object.hash(
+      runtimeType,
+      name,
+      phone,
+      categoryId,
+      area,
+      const DeepCollectionEquality().hash(_serviceAreas),
+      experienceYears,
+      note,
+      consentGiven,
+      status,
+      submittedAt);
 
   /// Create a copy of TechnicianSubmission
   /// with the given fields replaced by the non-null parameter values.
@@ -302,6 +338,7 @@ abstract class _TechnicianSubmission implements TechnicianSubmission {
       required final String phone,
       required final String categoryId,
       required final String area,
+      final List<String> serviceAreas,
       final int experienceYears,
       final String note,
       required final bool consentGiven,
@@ -319,6 +356,8 @@ abstract class _TechnicianSubmission implements TechnicianSubmission {
   String get categoryId;
   @override
   String get area;
+  @override
+  List<String> get serviceAreas;
   @override
   int get experienceYears;
   @override

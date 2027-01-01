@@ -10,6 +10,7 @@ class TechnicianSubmission with _$TechnicianSubmission {
     required String phone,
     required String categoryId,
     required String area,
+    @Default(<String>[]) List<String> serviceAreas,
     @Default(0) int experienceYears,
     @Default('') String note,
     required bool consentGiven,
