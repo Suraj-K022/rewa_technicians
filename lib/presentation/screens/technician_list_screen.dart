@@ -116,7 +116,7 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
                   return Padding(
                     padding: EdgeInsets.only(right: 8.w),
                     child: ChoiceChip(
-                      label: Text(area),
+                      label: Text(RewaData.localityLabel(area, isHindi)),
                       selected: provider.selectedLocality == area,
                       onSelected: (_) => provider.setLocality(area),
                     ),

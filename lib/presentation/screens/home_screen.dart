@@ -70,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   final isSelected = area == selectedLocality;
                   return ListTile(
                     title: Text(
-                      area,
+                      RewaData.localityLabel(area, isHindi),
                       style: TextStyle(
                         fontWeight:
                             isSelected ? FontWeight.bold : FontWeight.normal,
@@ -228,7 +228,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             SizedBox(width: 6.w),
                             Flexible(
                               child: Text(
-                                selectedLocality,
+                                RewaData.localityLabel(
+                                  selectedLocality,
+                                  isHindi,
+                                ),
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 13.sp,

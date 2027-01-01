@@ -107,7 +107,10 @@ class TechnicianCard extends StatelessWidget {
                                 color: style.color,
                               ),
                               _TagPill(
-                                label: technician.area,
+                                label: RewaData.localityLabel(
+                                  technician.area,
+                                  isHindi,
+                                ),
                                 color: Colors.indigo,
                               ),
                               _TagPill(
