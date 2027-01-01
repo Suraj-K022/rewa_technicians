@@ -175,8 +175,12 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
                 border: const OutlineInputBorder(),
               ),
               validationMessages: {
-                ValidationMessage.required: (_) => 'Enter valid name',
-                ValidationMessage.minLength: (_) => 'Enter valid name',
+                ValidationMessage.required: (_) => isHindi
+                    ? 'कृपया सही नाम दर्ज करें'
+                    : 'Enter valid name',
+                ValidationMessage.minLength: (_) => isHindi
+                    ? 'कृपया सही नाम दर्ज करें'
+                    : 'Enter valid name',
               },
             ),
             const SizedBox(height: 12),
@@ -190,10 +194,12 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
                 border: const OutlineInputBorder(),
               ),
               validationMessages: {
-                ValidationMessage.required: (_) =>
-                    'Enter valid 10-digit mobile number',
-                ValidationMessage.pattern: (_) =>
-                    'Enter valid 10-digit mobile number',
+                ValidationMessage.required: (_) => isHindi
+                    ? 'सही 10 अंकों का मोबाइल नंबर दर्ज करें'
+                    : 'Enter valid 10-digit mobile number',
+                ValidationMessage.pattern: (_) => isHindi
+                    ? 'सही 10 अंकों का मोबाइल नंबर दर्ज करें'
+                    : 'Enter valid 10-digit mobile number',
               },
             ),
             const SizedBox(height: 12),
@@ -222,7 +228,12 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
               ),
               items: RewaData.localities
                   .where((a) => a != 'All Rewa')
-                  .map((a) => DropdownMenuItem(value: a, child: Text(a)))
+                  .map(
+                    (a) => DropdownMenuItem(
+                      value: a,
+                      child: Text(RewaData.localityLabel(a, isHindi)),
+                    ),
+                  )
                   .toList(),
             ),
             SizedBox(height: 12.h),
@@ -243,7 +254,10 @@ class _AddTechnicianScreenState extends State<AddTechnicianScreen> {
                   .map((area) {
                 final selected = _extraAreas.contains(area);
                 return FilterChip(
-                  label: Text(area, style: TextStyle(fontSize: 12.sp)),
+                  label: Text(
+                    RewaData.localityLabel(area, isHindi),
+                    style: TextStyle(fontSize: 12.sp),
+                  ),
                   selected: selected,
                   onSelected: (val) {
                     setState(() {

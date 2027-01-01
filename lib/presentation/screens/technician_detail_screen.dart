@@ -103,7 +103,9 @@ class TechnicianDetailScreen extends StatelessWidget {
               : 'Report submitted. Thank you.',
         );
       } catch (_) {
-        await AppToast.error('Failed to submit report.');
+        await AppToast.error(
+          isHindi ? 'रिपोर्ट भेजने में त्रुटि हुई।' : 'Failed to submit report.',
+        );
       }
     }
   }
@@ -206,7 +208,9 @@ class TechnicianDetailScreen extends StatelessWidget {
                                             .bodyMedium
                                             ?.copyWith(
                                               fontSize: 14.sp,
-                                              color: Colors.grey.shade700,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
                                             ),
                                       ),
                                       SizedBox(width: 4.w),
@@ -230,7 +234,9 @@ class TechnicianDetailScreen extends StatelessWidget {
                                           child: Icon(
                                             Icons.copy_rounded,
                                             size: 16.sp,
-                                            color: Colors.indigo,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .primary,
                                           ),
                                         ),
                                       ),
@@ -246,7 +252,7 @@ class TechnicianDetailScreen extends StatelessWidget {
                                   size: 16.sp,
                                   color: Colors.blue,
                                 ),
-                                label: const Text('Verified'),
+                                label: Text(isHindi ? 'सत्यापित' : 'Verified'),
                               ),
                           ],
                         ),
@@ -276,8 +282,11 @@ class TechnicianDetailScreen extends StatelessWidget {
                               icon: Icons.location_on_outlined,
                               label: isHindi ? 'क्षेत्र' : 'Area',
                               value: technician.serviceAreas.isEmpty
-                                  ? technician.area
-                                  : '${technician.area} (+ ${technician.serviceAreas.join(', ')})',
+                                  ? RewaData.localityLabel(
+                                      technician.area,
+                                      isHindi,
+                                    )
+                                  : '${RewaData.localityLabel(technician.area, isHindi)} (+ ${technician.serviceAreas.map((a) => RewaData.localityLabel(a, isHindi)).join(', ')})',
                             ),
                             Divider(height: 8.h),
                             InfoRowTile(

@@ -57,11 +57,45 @@ class RewaData {
     'Jawa',
   ];
 
+  static const Map<String, String> _localitiesHi = {
+    'All Rewa': 'पूरा रीवा',
+    'Sirmaur Chauraha': 'सिरमौर चौराहा',
+    'Civil Lines': 'सिविल लाइंस',
+    'University Road': 'यूनिवर्सिटी रोड',
+    'Narendra Nagar': 'नरेन्द्र नगर',
+    'Nehru Nagar': 'नेहरू नगर',
+    'Vindhya Nagar': 'विंध्य नगर',
+    'Sanjay Nagar': 'संजय नगर',
+    'Shanti Nagar': 'शांति नगर',
+    'Adarsh Nagar': 'आदर्श नगर',
+    'Boda Bag': 'बोदा बाग',
+    'Ratahara': 'रतहरा',
+    'Padra': 'पड़रा',
+    'Bichhiya / Housing Board': 'बिछिया / हाउसिंग बोर्ड',
+    'Kuthulia': 'कुठुलिया',
+    'Fort Road / Purana Rewa': 'फोर्ट रोड / पुराना रीवा',
+    'Transport Nagar': 'ट्रांसपोर्ट नगर',
+    'Chorhat / Gurh Road': 'चोरहट / गुढ़ रोड',
+    'Huzur Rural': 'हुजूर ग्रामीण',
+    'Gurh': 'गुढ़',
+    'Mangawan': 'मनगवां',
+    'Sirmour': 'सिरमौर',
+    'Semaria': 'सेमरिया',
+    'Teonthar': 'त्योंथर',
+    'Raipur Karchuliyan': 'रायपुर कर्चुलियान',
+    'Jawa': 'जवा',
+  };
+
   static String categoryLabel(String id, bool isHindi) {
     final match = categories.firstWhere(
       (c) => c['id'] == id,
       orElse: () => {'en': id, 'hi': id},
     );
     return isHindi ? match['hi']! : match['en']!;
+  }
+
+  static String localityLabel(String area, bool isHindi) {
+    if (!isHindi) return area;
+    return _localitiesHi[area] ?? area;
   }
 }

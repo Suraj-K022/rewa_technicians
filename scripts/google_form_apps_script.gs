@@ -61,6 +61,9 @@ const CATEGORY_MAP = {
  */
 function setupForm() {
   const form = FormApp.getActiveForm();
+  // Clear existing questions so re-running setupForm never creates duplicates
+  form.getItems().forEach((item) => form.deleteItem(item));
+
   form.setTitle('Rewa Technicians — Free Registration (रीवा मिस्त्री पंजीकरण)');
   form.setDescription(
     'Register your service for free in the Rewa Technicians directory. Verified numbers go live within 24 hours.'
@@ -140,10 +143,10 @@ function onFormSubmit(e) {
       name = String(val || '').trim();
     } else if (title.includes('mobile') || title.includes('phone') || title.includes('whatsapp')) {
       phone = String(val || '').replace(/\D/g, '').slice(-10);
-    } else if (title.includes('category') || title.includes('service')) {
-      categoryRaw = String(val || '').trim().toLowerCase();
     } else if (title.includes('additional')) {
       serviceAreas = Array.isArray(val) ? val.map((a) => String(a).trim()).filter(Boolean) : [];
+    } else if (title.includes('category') || title.includes('service')) {
+      categoryRaw = String(val || '').trim().toLowerCase();
     } else if (title.includes('area') || title.includes('locality')) {
       area = String(val || '').trim() || 'Sirmaur Chauraha';
     } else if (title.includes('experience')) {

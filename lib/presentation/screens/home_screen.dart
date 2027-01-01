@@ -70,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   final isSelected = area == selectedLocality;
                   return ListTile(
                     title: Text(
-                      area,
+                      RewaData.localityLabel(area, isHindi),
                       style: TextStyle(
                         fontWeight:
                             isSelected ? FontWeight.bold : FontWeight.normal,
@@ -147,8 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         IconButton(
-                          tooltip:
-                              isHindi ? 'पसंदीदा नंबर' : 'Saved Contacts',
+                          tooltip: isHindi ? 'पसंदीदा नंबर' : 'Saved Contacts',
                           icon: Badge(
                             isLabelVisible: favCount > 0,
                             label: Text('$favCount'),
@@ -172,8 +171,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             padding: EdgeInsets.symmetric(horizontal: 10.w),
                             minimumSize: Size(0, 34.h),
                           ),
-                          onPressed: () =>
-                              context.read<DirectoryProvider>().toggleLanguage(),
+                          onPressed: () => context
+                              .read<DirectoryProvider>()
+                              .toggleLanguage(),
                           icon: Icon(Icons.translate_rounded, size: 16.sp),
                           label: Text(isHindi ? 'EN' : 'हिंदी'),
                         ),
@@ -228,7 +228,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             SizedBox(width: 6.w),
                             Flexible(
                               child: Text(
-                                selectedLocality,
+                                RewaData.localityLabel(
+                                  selectedLocality,
+                                  isHindi,
+                                ),
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 13.sp,
@@ -287,209 +290,213 @@ class _HomeScreenState extends State<HomeScreen> {
               top: false,
               child: Padding(
                 padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 20.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        isHindi ? 'सेवा चुनें' : 'Choose a Service',
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          context.read<DirectoryProvider>().resetFilters();
-                          context.router.push(const TechnicianListRoute());
-                        },
-                        child: Text(isHindi ? 'सभी देखें' : 'See All'),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 8.h),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: RewaData.categories.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: 10.h,
-                      crossAxisSpacing: 10.w,
-                      childAspectRatio: 2.2,
-                    ),
-                    itemBuilder: (context, index) {
-                      final cat = RewaData.categories[index];
-                      return Builder(
-                        builder: (itemContext) {
-                          final count =
-                              itemContext.select<DirectoryProvider, int>(
-                            (p) => p.countForCategory(cat['id']!),
-                          );
-                          return ServiceCategoryCard(
-                            categoryId: cat['id']!,
-                            label: isHindi ? cat['hi']! : cat['en']!,
-                            count: count,
-                            onTap: () {
-                              final provider =
-                                  itemContext.read<DirectoryProvider>();
-                              provider.resetFilters();
-                              provider.setCategory(cat['id']!);
-                              AppAnalytics.logCategorySelect(cat['id']!);
-                              itemContext.router
-                                  .push(const TechnicianListRoute());
-                            },
-                          );
-                        },
-                      );
-                    },
-                  ),
-                  SizedBox(height: 18.h),
-                  Builder(
-                    builder: (recentCtx) {
-                      final recents = recentCtx
-                          .select<DirectoryProvider, List<Technician>>(
-                        (p) => p.recentTechnicians,
-                      );
-                      if (recents.isEmpty) return const SizedBox.shrink();
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            isHindi
-                                ? 'हाल ही में देखे गए'
-                                : 'Recently Viewed',
-                            style: Theme.of(recentCtx)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
-                                  fontSize: 15.sp,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                          ),
-                          SizedBox(height: 8.h),
-                          SizedBox(
-                            height: 62.h,
-                            child: ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: recents.length,
-                              separatorBuilder: (_, __) =>
-                                  SizedBox(width: 8.w),
-                              itemBuilder: (_, idx) {
-                                final tech = recents[idx];
-                                final style =
-                                    ServiceCategoryStyle.of(tech.categoryId);
-                                return InkWell(
-                                  borderRadius: BorderRadius.circular(12.r),
-                                  onTap: () {
-                                    recentCtx
-                                        .read<DirectoryProvider>()
-                                        .markViewed(tech.id);
-                                    recentCtx.router.push(
-                                      TechnicianDetailRoute(technician: tech),
-                                    );
-                                  },
-                                  child: Container(
-                                    width: 170.w,
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 10.w,
-                                      vertical: 8.h,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(recentCtx)
-                                          .cardTheme
-                                          .color,
-                                      borderRadius: BorderRadius.circular(12.r),
-                                      boxShadow:
-                                          AppTheme.cardShadow(recentCtx),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Container(
-                                          width: 34.w,
-                                          height: 34.w,
-                                          decoration: BoxDecoration(
-                                            color: style.color
-                                                .withValues(alpha: 0.14),
-                                            borderRadius:
-                                                BorderRadius.circular(10.r),
-                                          ),
-                                          child: Icon(
-                                            style.icon,
-                                            color: style.color,
-                                            size: 18.sp,
-                                          ),
-                                        ),
-                                        SizedBox(width: 8.w),
-                                        Expanded(
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                tech.name,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  fontSize: 12.sp,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                              Text(
-                                                tech.area,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  fontSize: 10.sp,
-                                                  color: Colors.grey.shade600,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          isHindi ? 'सेवा चुनें' : 'Choose a Service',
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.bold,
                                   ),
-                                );
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            context.read<DirectoryProvider>().resetFilters();
+                            context.router.push(const TechnicianListRoute());
+                          },
+                          child: Text(isHindi ? 'सभी देखें' : 'See All'),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 8.h),
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: RewaData.categories.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 10.h,
+                        crossAxisSpacing: 10.w,
+                        childAspectRatio: 2.2,
+                      ),
+                      itemBuilder: (context, index) {
+                        final cat = RewaData.categories[index];
+                        return Builder(
+                          builder: (itemContext) {
+                            final count =
+                                itemContext.select<DirectoryProvider, int>(
+                              (p) => p.countForCategory(cat['id']!),
+                            );
+                            return ServiceCategoryCard(
+                              categoryId: cat['id']!,
+                              label: isHindi ? cat['hi']! : cat['en']!,
+                              count: count,
+                              onTap: () {
+                                final provider =
+                                    itemContext.read<DirectoryProvider>();
+                                provider.resetFilters();
+                                provider.setCategory(cat['id']!);
+                                AppAnalytics.logCategorySelect(cat['id']!);
+                                itemContext.router
+                                    .push(const TechnicianListRoute());
                               },
+                            );
+                          },
+                        );
+                      },
+                    ),
+                    SizedBox(height: 18.h),
+                    Builder(
+                      builder: (recentCtx) {
+                        final recents = recentCtx
+                            .select<DirectoryProvider, List<Technician>>(
+                          (p) => p.recentTechnicians,
+                        );
+                        if (recents.isEmpty) return const SizedBox.shrink();
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isHindi
+                                  ? 'हाल ही में देखे गए'
+                                  : 'Recently Viewed',
+                              style: Theme.of(recentCtx)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(
+                                    fontSize: 15.sp,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                             ),
-                          ),
-                          SizedBox(height: 18.h),
-                        ],
-                      );
-                    },
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      context.read<DirectoryProvider>().resetFilters();
-                      context.router.push(const TechnicianListRoute());
-                    },
-                    icon: const Icon(Icons.people_outline_rounded),
-                    label: Text(
-                      isHindi
-                          ? 'सभी मिस्त्री देखें'
-                          : 'Browse All Technicians',
+                            SizedBox(height: 8.h),
+                            SizedBox(
+                              height: 62.h,
+                              child: ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                itemCount: recents.length,
+                                separatorBuilder: (_, __) =>
+                                    SizedBox(width: 8.w),
+                                itemBuilder: (_, idx) {
+                                  final tech = recents[idx];
+                                  final style =
+                                      ServiceCategoryStyle.of(tech.categoryId);
+                                  return InkWell(
+                                    borderRadius: BorderRadius.circular(12.r),
+                                    onTap: () {
+                                      recentCtx
+                                          .read<DirectoryProvider>()
+                                          .markViewed(tech.id);
+                                      recentCtx.router.push(
+                                        TechnicianDetailRoute(technician: tech),
+                                      );
+                                    },
+                                    child: Container(
+                                      width: 170.w,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 10.w,
+                                        vertical: 8.h,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            Theme.of(recentCtx).cardTheme.color,
+                                        borderRadius:
+                                            BorderRadius.circular(12.r),
+                                        boxShadow:
+                                            AppTheme.cardShadow(recentCtx),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            width: 34.w,
+                                            height: 34.w,
+                                            decoration: BoxDecoration(
+                                              color: style.color
+                                                  .withValues(alpha: 0.14),
+                                              borderRadius:
+                                                  BorderRadius.circular(10.r),
+                                            ),
+                                            child: Icon(
+                                              style.icon,
+                                              color: style.color,
+                                              size: 18.sp,
+                                            ),
+                                          ),
+                                          SizedBox(width: 8.w),
+                                          Expanded(
+                                            child: Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  tech.name,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 12.sp,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  tech.area,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 10.sp,
+                                                    color: Theme.of(recentCtx)
+                                                        .colorScheme
+                                                        .onSurfaceVariant,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            SizedBox(height: 18.h),
+                          ],
+                        );
+                      },
                     ),
-                  ),
-                  SizedBox(height: 12.h),
-                  FilledButton.icon(
-                    onPressed: () =>
-                        context.router.push(const AddTechnicianRoute()),
-                    icon: const Icon(Icons.person_add_alt_1_rounded),
-                    label: Text(
-                      isHindi
-                          ? 'अपना काम जोड़ें (निःशुल्क पंजीकरण)'
-                          : 'List Your Service (Free Registration)',
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        context.read<DirectoryProvider>().resetFilters();
+                        context.router.push(const TechnicianListRoute());
+                      },
+                      icon: const Icon(Icons.people_outline_rounded),
+                      label: Text(
+                        isHindi
+                            ? 'सभी मिस्त्री देखें'
+                            : 'Browse All Technicians',
+                      ),
                     ),
-                  ),
-                ],
+                    SizedBox(height: 12.h),
+                    FilledButton.icon(
+                      onPressed: () =>
+                          context.router.push(const AddTechnicianRoute()),
+                      icon: const Icon(Icons.person_add_alt_1_rounded),
+                      label: Text(
+                        isHindi
+                            ? 'अपना काम जोड़ें (निःशुल्क पंजीकरण)'
+                            : 'List Your Service (Free Registration)',
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
             ),
           ],
         ),

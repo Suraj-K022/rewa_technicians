@@ -34,11 +34,13 @@ class _FakeTechnicianRepository implements TechnicianRepository {
 }
 
 void main() {
-  test('RewaData returns bilingual category labels', () {
+  test('RewaData returns bilingual category and locality labels', () {
     expect(RewaData.categoryLabel('electrician', false), 'Electrician');
     expect(RewaData.categoryLabel('electrician', true), 'इलेक्ट्रीशियन');
     expect(RewaData.categoryLabel('ro_purifier', true), 'आरओ रिपेयर');
     expect(RewaData.categoryLabel('unknown', false), 'unknown');
+    expect(RewaData.localityLabel('Civil Lines', false), 'Civil Lines');
+    expect(RewaData.localityLabel('Civil Lines', true), 'सिविल लाइंस');
   });
 
   test('Technician model serializes to and from JSON', () {

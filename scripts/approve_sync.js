@@ -35,6 +35,19 @@ const CATEGORY_LABELS = {
   appliance_repair: 'Fridge & Appliance Technicians',
 };
 
+const CATEGORY_HINDI_KEYWORDS = {
+  electrician: ['इलेक्ट्रीशियन', 'बिजली', 'लाइट'],
+  plumber: ['प्लंबर', 'नल', 'पानी'],
+  ac_cooler: ['एसी', 'कूलर', 'ac'],
+  carpenter: ['बढ़ई', 'कारपेंटर', 'लकड़ी'],
+  mechanic: ['मैकेनिक', 'ट्रैक्टर', 'ऑटो', 'बाइक'],
+  water_tanker: ['वाटर', 'टैंकर', 'पानी'],
+  painter: ['पेंटर', 'पुताई', 'रंग'],
+  mason: ['राजमिस्त्री', 'मिस्त्री', 'मकान'],
+  ro_purifier: ['आरओ', 'वाटर प्यूरीफायर', 'ro'],
+  appliance_repair: ['फ्रिज', 'वॉशिंग मशीन', 'मशीन'],
+};
+
 async function syncApprovedSubmissions() {
   const snapshot = await db
     .collection('submissions')
@@ -66,6 +79,7 @@ async function syncApprovedSubmissions() {
           ...area.toLowerCase().split(/\s+/),
           ...serviceAreas.flatMap((a) => a.toLowerCase().split(/\s+/)),
           categoryId.toLowerCase(),
+          ...(CATEGORY_HINDI_KEYWORDS[categoryId] || []),
         ].filter(Boolean)
       )
     );
