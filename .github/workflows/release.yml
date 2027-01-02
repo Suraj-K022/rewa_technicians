@@ -56,8 +56,15 @@ jobs:
 
       - name: Build signed APK & AAB
         run: |
-          flutter build apk --release
-          flutter build appbundle --release
+          BUILD_NAME="${GITHUB_REF_NAME#v}"
+          if [[ "$BUILD_NAME" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            BUILD_NUMBER=$((10#${BASH_REMATCH[1]} * 10000 + 10#${BASH_REMATCH[2]} * 100 + 10#${BASH_REMATCH[3]}))
+          else
+            BUILD_NUMBER="${{ github.run_number }}"
+          fi
+          echo "Building version $BUILD_NAME ($BUILD_NUMBER)"
+          flutter build apk --release --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
+          flutter build appbundle --release --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
