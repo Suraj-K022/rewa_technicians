@@ -36,6 +36,6 @@ Token-efficient project map and engineering rules for AI coding agents.
   4. `scripts/google_form_apps_script.gs` (`CATEGORY_MAP` & `setupForm()` choices — remind user to update the live Google Form)
   5. `docs/index.html` (service pills) & `README.md`
 - **When updating Version / Legal / Contact Info**:
-  1. `pubspec.yaml` (`version`) — single source of truth for app version (read at runtime via `package_info_plus`)
+  1. Release tags (`vX.Y.Z`) automatically set `--build-name` and `--build-number` in `.github/workflows/release.yml` (and `package_info_plus` reads it at runtime); keep `pubspec.yaml` (`version`) updated for local builds.
   2. `lib/core/constants/rewa_data.dart` (`adminWhatsApp`, `privacyPolicyUrl`, `termsUrl`)
   3. `docs/index.html`, `docs/privacy_policy.html`, `docs/terms_and_conditions.html`
