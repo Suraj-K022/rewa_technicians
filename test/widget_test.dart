@@ -1,11 +1,18 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:provider/provider.dart';
 import 'package:rewa_technicians/core/constants/rewa_data.dart';
+import 'package:rewa_technicians/core/theme/app_theme.dart';
 import 'package:rewa_technicians/core/utils/deep_link_handler.dart';
 import 'package:rewa_technicians/core/utils/notification_service.dart';
 import 'package:rewa_technicians/data/models/submission.dart';
 import 'package:rewa_technicians/data/models/technician.dart';
 import 'package:rewa_technicians/data/repositories/technician_repo.dart';
 import 'package:rewa_technicians/presentation/providers/directory_provider.dart';
+import 'package:rewa_technicians/presentation/screens/settings_screen.dart';
+import 'package:rewa_technicians/presentation/screens/technician_list_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeTechnicianRepository implements TechnicianRepository {
@@ -161,5 +168,77 @@ void main() {
     expect(filtered?.queryParameters['area'], 'Sirmaur Chauraha');
 
     expect(NotificationService.extractRouteUri({}), isNull);
+  });
+
+  testWidgets('TechnicianListScreen renders cleanly in light and dark themes',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final fakeRepo = _FakeTechnicianRepository([
+      const Technician(
+        id: '1',
+        name: 'Ramesh Sharma',
+        phone: '9876543210',
+        categoryId: 'electrician',
+        area: 'Civil Lines',
+        experienceYears: 5,
+        isVerified: true,
+      ),
+    ]);
+    final provider = DirectoryProvider(repo: fakeRepo, prefs: prefs);
+    await provider.loadTechnicians();
+
+    for (final isDark in [false, true]) {
+      await tester.pumpWidget(
+        ChangeNotifierProvider<DirectoryProvider>.value(
+          value: provider,
+          child: ScreenUtilInit(
+            designSize: const Size(360, 800),
+            minTextAdapt: true,
+            builder: (_, __) => MaterialApp(
+              theme: isDark ? AppTheme.darkTheme : AppTheme.lightTheme,
+              home: const TechnicianListScreen(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ramesh Sharma'), findsOneWidget);
+      expect(find.text('5 yrs'), findsOneWidget);
+    }
+  });
+
+  testWidgets('SettingsScreen displays version from PackageInfo',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    PackageInfo.setMockInitialValues(
+      appName: 'Rewa Technicians',
+      packageName: 'com.rewa.technicians',
+      version: '1.0.9',
+      buildNumber: '9',
+      buildSignature: '',
+    );
+    final provider = DirectoryProvider(
+      repo: _FakeTechnicianRepository(const []),
+      prefs: prefs,
+    );
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<DirectoryProvider>.value(
+        value: provider,
+        child: ScreenUtilInit(
+          designSize: const Size(360, 800),
+          builder: (_, __) => MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const SettingsScreen(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Current version: v1.0.9'), findsOneWidget);
   });
 }
