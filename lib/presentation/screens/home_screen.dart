@@ -35,69 +35,70 @@ class _HomeScreenState extends State<HomeScreen> {
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.location_on_rounded,
-                    color: Theme.of(ctx).colorScheme.primary,
-                  ),
-                  SizedBox(width: 8.w),
-                  Text(
-                    isHindi ? 'रीवा का क्षेत्र चुनें' : 'Select Area in Rewa',
-                    style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(),
-            Flexible(
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: RewaData.localities.length,
-                itemBuilder: (_, index) {
-                  final area = RewaData.localities[index];
-                  final isSelected = area == selectedLocality;
-                  return ListTile(
-                    title: Text(
-                      RewaData.localityLabel(area, isHindi),
-                      style: TextStyle(
-                        fontWeight:
-                            isSelected ? FontWeight.bold : FontWeight.normal,
+      builder: (sheetContext) {
+        final sheetTheme = Theme.of(sheetContext);
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.location_on_rounded,
+                      color: sheetTheme.colorScheme.primary,
+                    ),
+                    SizedBox(width: 8.w),
+                    Text(
+                      isHindi ? 'रीवा का क्षेत्र चुनें' : 'Select Area in Rewa',
+                      style: sheetTheme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    trailing: isSelected
-                        ? Icon(
-                            Icons.check_circle_rounded,
-                            color: Theme.of(ctx).colorScheme.primary,
-                          )
-                        : null,
-                    onTap: () {
-                      context.read<DirectoryProvider>().setLocality(area);
-                      Navigator.pop(ctx);
-                    },
-                  );
-                },
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
-      ),
+              const Divider(),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: RewaData.localities.length,
+                  itemBuilder: (_, index) {
+                    final area = RewaData.localities[index];
+                    final isSelected = area == selectedLocality;
+                    return ListTile(
+                      title: Text(
+                        RewaData.localityLabel(area, isHindi),
+                        style: TextStyle(
+                          fontWeight:
+                              isSelected ? FontWeight.bold : FontWeight.normal,
+                        ),
+                      ),
+                      trailing: isSelected
+                          ? Icon(
+                              Icons.check_circle_rounded,
+                              color: sheetTheme.colorScheme.primary,
+                            )
+                          : null,
+                      onTap: () {
+                        context.read<DirectoryProvider>().setLocality(area);
+                        Navigator.pop(sheetContext);
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final isHindi = context.select<DirectoryProvider, bool>((p) => p.isHindi);
     final selectedLocality =
         context.select<DirectoryProvider, String>((p) => p.selectedLocality);
@@ -136,14 +137,11 @@ class _HomeScreenState extends State<HomeScreen> {
                             isHindi
                                 ? 'रीवा मिस्त्री एवं सेवाएं'
                                 : 'Rewa Technicians',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleLarge
-                                ?.copyWith(
-                                  fontSize: 20.sp,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontSize: 20.sp,
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         IconButton(
@@ -298,11 +296,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         Text(
                           isHindi ? 'सेवा चुनें' : 'Choose a Service',
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         TextButton(
                           onPressed: () {
@@ -352,8 +349,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     SizedBox(height: 18.h),
                     Builder(
-                      builder: (recentCtx) {
-                        final recents = recentCtx
+                      builder: (recentContext) {
+                        final recentTheme = Theme.of(recentContext);
+                        final recents = recentContext
                             .select<DirectoryProvider, List<Technician>>(
                           (p) => p.recentTechnicians,
                         );
@@ -365,13 +363,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               isHindi
                                   ? 'हाल ही में देखे गए'
                                   : 'Recently Viewed',
-                              style: Theme.of(recentCtx)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(
-                                    fontSize: 15.sp,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                              style: recentTheme.textTheme.titleMedium?.copyWith(
+                                fontSize: 15.sp,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             SizedBox(height: 8.h),
                             SizedBox(
@@ -388,10 +383,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                   return InkWell(
                                     borderRadius: BorderRadius.circular(12.r),
                                     onTap: () {
-                                      recentCtx
+                                      recentContext
                                           .read<DirectoryProvider>()
                                           .markViewed(tech.id);
-                                      recentCtx.router.push(
+                                      recentContext.router.push(
                                         TechnicianDetailRoute(technician: tech),
                                       );
                                     },
@@ -402,12 +397,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                         vertical: 8.h,
                                       ),
                                       decoration: BoxDecoration(
-                                        color:
-                                            Theme.of(recentCtx).cardTheme.color,
+                                        color: recentTheme.cardTheme.color,
                                         borderRadius:
                                             BorderRadius.circular(12.r),
                                         boxShadow:
-                                            AppTheme.cardShadow(recentCtx),
+                                            AppTheme.cardShadow(recentContext),
                                       ),
                                       child: Row(
                                         children: [
@@ -451,7 +445,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                       TextOverflow.ellipsis,
                                                   style: TextStyle(
                                                     fontSize: 10.sp,
-                                                    color: Theme.of(recentCtx)
+                                                    color: recentTheme
                                                         .colorScheme
                                                         .onSurfaceVariant,
                                                   ),

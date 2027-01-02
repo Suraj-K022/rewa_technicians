@@ -27,6 +27,8 @@ class TechnicianCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.theme;
+    final colorScheme = context.colorScheme;
     final style = ServiceCategoryStyle.of(technician.categoryId);
     final skillLabel = RewaData.categoryLabel(technician.categoryId, isHindi);
     final expLabel = isHindi
@@ -36,7 +38,7 @@ class TechnicianCard extends StatelessWidget {
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
+        color: theme.cardTheme.color,
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: AppTheme.cardShadow(context),
       ),
@@ -78,13 +80,10 @@ class TechnicianCard extends StatelessWidget {
                                   technician.name,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium
-                                      ?.copyWith(
-                                        fontSize: 15.sp,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontSize: 15.sp,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                               if (technician.isVerified) ...[
@@ -111,11 +110,11 @@ class TechnicianCard extends StatelessWidget {
                                   technician.area,
                                   isHindi,
                                 ),
-                                color: Theme.of(context).colorScheme.primary,
+                                color: colorScheme.primary,
                               ),
                               _TagPill(
                                 label: expLabel,
-                                color: Colors.amber.shade800,
+                                color: AppTheme.amberTextColor(context),
                               ),
                             ],
                           ),
@@ -130,7 +129,7 @@ class TechnicianCard extends StatelessWidget {
                             : Icons.favorite_border_rounded,
                         color: isFavorite
                             ? Colors.red
-                            : Theme.of(context).colorScheme.onSurfaceVariant,
+                            : colorScheme.onSurfaceVariant,
                         size: 22.sp,
                       ),
                       onPressed: onToggleFavorite,
@@ -266,6 +265,7 @@ class _TechnicianSkeletonListState extends State<TechnicianSkeletonList>
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return FadeTransition(
       opacity: Tween<double>(begin: 0.45, end: 0.95).animate(_ctrl),
       child: ListView.builder(
@@ -275,7 +275,7 @@ class _TechnicianSkeletonListState extends State<TechnicianSkeletonList>
           height: 122.h,
           margin: EdgeInsets.only(bottom: 12.h),
           decoration: BoxDecoration(
-            color: Theme.of(context).cardTheme.color,
+            color: theme.cardTheme.color,
             borderRadius: BorderRadius.circular(16.r),
           ),
         ),
