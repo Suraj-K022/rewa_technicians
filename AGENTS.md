@@ -13,6 +13,7 @@ Token-efficient project map and engineering rules for AI coding agents.
 - **Zero Login**: Guest-only app; never add auth screens or `AuthGuard`.
 - **State & Persistence**: `Provider` (`DirectoryProvider`) + `SharedPreferences` (24h cache, Saved Favorites, Recently Viewed max 5, Hindi toggle, Dark Mode toggle).
 - **UI & Sizing**: Use `flutter_screenutil` (`.w`, `.h`, `.r`, `.sp`, designSize `360x800`), `AppTheme.cardShadow(context)`, and bundled offline fonts (`PlusJakartaSans` + `NotoSansDevanagari`). Keep all user-facing strings bilingual (`isHindi ? ... : ...`).
+- **Theming**: Use `ThemeContextX` (`context.theme`, `context.colorScheme`, `context.textTheme`, `context.isDark` from `lib/core/theme/app_theme.dart`) or named local variables (`final theme = Theme.of(context);`, `final sheetTheme = Theme.of(sheetContext);`) instead of repeating `Theme.of(context)` inline. Use `AppTheme.amberTextColor(context)` for theme-aware amber labels/icons and keep light/dark overrides centralized in `AppTheme`.
 - **Forms & Feedback**: Use `reactive_forms` (`^17.0.1`) for registration (`add_technician_screen.dart`), `AppToast` (`fluttertoast`) instead of `SnackBar`, and `AppLogger` (`logger`) for diagnostics.
 - **Imports**: Keep `package:flutter/material.dart` across app files (matches `reactive_forms: ^17.0.1`).
 

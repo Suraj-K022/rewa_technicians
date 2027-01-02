@@ -24,10 +24,7 @@ class TechnicianDetailScreen extends StatelessWidget {
     final controller = TextEditingController();
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20.r),
-        ),
+      builder: (dialogContext) => AlertDialog(
         titlePadding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 8.h),
         contentPadding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 16.h),
         actionsPadding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.h),
@@ -49,10 +46,10 @@ class TechnicianDetailScreen extends StatelessWidget {
             Expanded(
               child: Text(
                 isHindi ? 'रिपोर्ट / नंबर हटाएं' : 'Report / Request Removal',
-                style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: dialogContext.textTheme.titleMedium?.copyWith(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],
@@ -71,14 +68,14 @@ class TechnicianDetailScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () => Navigator.pop(ctx, false),
+                  onPressed: () => Navigator.pop(dialogContext, false),
                   child: Text(isHindi ? 'रद्द करें' : 'Cancel'),
                 ),
               ),
               SizedBox(width: 10.w),
               Expanded(
                 child: FilledButton(
-                  onPressed: () => Navigator.pop(ctx, true),
+                  onPressed: () => Navigator.pop(dialogContext, true),
                   child: Text(isHindi ? 'भेजें' : 'Submit'),
                 ),
               ),
@@ -112,6 +109,8 @@ class TechnicianDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final isHindi = context.select<DirectoryProvider, bool>((p) => p.isHindi);
     final isFav = context.select<DirectoryProvider, bool>(
       (p) => p.isFavorite(technician.id),
@@ -159,7 +158,7 @@ class TechnicianDetailScreen extends StatelessWidget {
                   children: [
                     Container(
                       decoration: BoxDecoration(
-                        color: Theme.of(context).cardTheme.color,
+                        color: theme.cardTheme.color,
                         borderRadius: BorderRadius.circular(16.r),
                         boxShadow: AppTheme.cardShadow(context),
                       ),
@@ -190,28 +189,22 @@ class TechnicianDetailScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     technician.name,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge
-                                        ?.copyWith(
-                                          fontSize: 20.sp,
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                                    style:
+                                        theme.textTheme.titleLarge?.copyWith(
+                                      fontSize: 20.sp,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                   SizedBox(height: 4.h),
                                   Row(
                                     children: [
                                       Text(
                                         technician.phone,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium
+                                        style: theme.textTheme.bodyMedium
                                             ?.copyWith(
-                                              fontSize: 14.sp,
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .onSurfaceVariant,
-                                            ),
+                                          fontSize: 14.sp,
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
                                       ),
                                       SizedBox(width: 4.w),
                                       InkWell(
@@ -234,9 +227,7 @@ class TechnicianDetailScreen extends StatelessWidget {
                                           child: Icon(
                                             Icons.copy_rounded,
                                             size: 16.sp,
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary,
+                                            color: colorScheme.primary,
                                           ),
                                         ),
                                       ),
@@ -261,7 +252,7 @@ class TechnicianDetailScreen extends StatelessWidget {
                     SizedBox(height: 12.h),
                     Container(
                       decoration: BoxDecoration(
-                        color: Theme.of(context).cardTheme.color,
+                        color: theme.cardTheme.color,
                         borderRadius: BorderRadius.circular(16.r),
                         boxShadow: AppTheme.cardShadow(context),
                       ),

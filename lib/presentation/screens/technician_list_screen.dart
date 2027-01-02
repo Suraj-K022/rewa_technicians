@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/rewa_data.dart';
 import '../../core/router/app_router.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/app_analytics.dart';
 import '../../core/utils/launch_helper.dart';
 import '../providers/directory_provider.dart';
@@ -40,6 +41,7 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
     final provider = context.watch<DirectoryProvider>();
     final items = provider.filteredTechnicians;
     final isHindi = provider.isHindi;
+    final offlineBannerColor = AppTheme.amberTextColor(context, strong: true);
 
     return Scaffold(
       appBar: AppBar(
@@ -139,7 +141,7 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
                   Icon(
                     Icons.cloud_off_rounded,
                     size: 16.sp,
-                    color: Colors.amber.shade900,
+                    color: offlineBannerColor,
                   ),
                   SizedBox(width: 8.w),
                   Expanded(
@@ -150,7 +152,7 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
                       style: TextStyle(
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w500,
-                        color: Colors.amber.shade900,
+                        color: offlineBannerColor,
                       ),
                     ),
                   ),

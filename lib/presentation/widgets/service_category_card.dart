@@ -85,11 +85,12 @@ class ServiceCategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final style = ServiceCategoryStyle.of(categoryId);
 
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
+        color: theme.cardTheme.color,
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: AppTheme.cardShadow(context),
       ),
@@ -122,10 +123,10 @@ class ServiceCategoryCard extends StatelessWidget {
                         label,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              fontSize: 13.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       if (count != null && count! > 0)
                         Text(
