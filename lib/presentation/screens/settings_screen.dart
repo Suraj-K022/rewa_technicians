@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/rewa_data.dart';
@@ -141,10 +142,16 @@ class SettingsScreen extends StatelessWidget {
                   title: Text(
                     isHindi ? 'अपडेट जांचें' : 'Check for Updates',
                   ),
-                  subtitle: Text(
-                    isHindi
-                        ? 'वर्तमान संस्करण: v${RewaData.appVersion}'
-                        : 'Current version: v${RewaData.appVersion}',
+                  subtitle: FutureBuilder<PackageInfo>(
+                    future: PackageInfo.fromPlatform(),
+                    builder: (_, snapshot) {
+                      final version = snapshot.data?.version ?? '...';
+                      return Text(
+                        isHindi
+                            ? 'वर्तमान संस्करण: v$version'
+                            : 'Current version: v$version',
+                      );
+                    },
                   ),
                   trailing: const Icon(Icons.open_in_new, size: 18),
                   onTap: () => launchUrl(
